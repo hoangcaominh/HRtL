@@ -1,0 +1,199 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{4FC737F1-C7A5-4376-A066-2A32D752A2FF}</UniqueIdentifier>
+      <Extensions>cpp;c;cc;cxx;c++;def;odl;idl;hpj;bat;asm;asmx</Extensions>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{93995380-89BD-4b04-88EB-625FBE52EBFB}</UniqueIdentifier>
+      <Extensions>h;hh;hpp;hxx;h++;hm;inl;inc;ipp;xsd</Extensions>
+    </Filter>
+    <Filter Include="Resource Files">
+      <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
+      <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
+    </Filter>
+    <Filter Include="Header Files\dxerr">
+      <UniqueIdentifier>{3bc0e984-05dd-424f-842b-be0079d222a4}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game">
+      <UniqueIdentifier>{14be2084-8fda-45b0-b3aa-946e443363c5}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Hardware">
+      <UniqueIdentifier>{d532cf31-02e5-441f-ab99-e6a325a735c8}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game\Base class">
+      <UniqueIdentifier>{8f01a130-b6c1-4115-b608-9dafe731a7e9}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="framework.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="targetver.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Resource.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="pch.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="window.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="main.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="exception.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="App.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="dxerr.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="utility.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="sprite_sheet.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="keyboard.h">
+      <Filter>Hardware</Filter>
+    </ClInclude>
+    <ClInclude Include="mouse.h">
+      <Filter>Hardware</Filter>
+    </ClInclude>
+    <ClInclude Include="graphics.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="player.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="ball.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="direct_draw.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="card.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="entity.h">
+      <Filter>Game\Base class</Filter>
+    </ClInclude>
+    <ClInclude Include="mob.h">
+      <Filter>Game\Base class</Filter>
+    </ClInclude>
+    <ClInclude Include="card_manager.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="gamedef.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="audio.h">
+      <Filter>Hardware</Filter>
+    </ClInclude>
+    <ClInclude Include="game.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="bumper.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="pch.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="main.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="window.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="exception.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="App.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="dxerr.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="sprite_sheet.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="keyboard.cpp">
+      <Filter>Hardware</Filter>
+    </ClCompile>
+    <ClCompile Include="mouse.cpp">
+      <Filter>Hardware</Filter>
+    </ClCompile>
+    <ClCompile Include="graphics.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="ball.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="player.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="dircet_draw.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="entity.cpp">
+      <Filter>Game\Base class</Filter>
+    </ClCompile>
+    <ClCompile Include="mob.cpp">
+      <Filter>Game\Base class</Filter>
+    </ClCompile>
+    <ClCompile Include="card_manager.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="card.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="utility.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="audio.cpp">
+      <Filter>Hardware</Filter>
+    </ClCompile>
+    <ClCompile Include="game.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="bumper.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Image Include="small.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="D2DProject.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="icon.ico">
+      <Filter>Resource Files</Filter>
+    </Image>
+  </ItemGroup>
+  <ItemGroup>
+    <ResourceCompile Include="D2DProject.rc">
+      <Filter>Resource Files</Filter>
+    </ResourceCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="DXGetErrorDescription.inl">
+      <Filter>Header Files\dxerr</Filter>
+    </None>
+    <None Include="DXGetErrorString.inl">
+      <Filter>Header Files\dxerr</Filter>
+    </None>
+    <None Include="DXTrace.inl">
+      <Filter>Header Files\dxerr</Filter>
+    </None>
+    <None Include="packages.config" />
+  </ItemGroup>
+</Project>

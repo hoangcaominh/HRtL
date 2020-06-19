@@ -1,0 +1,135 @@
+#include "pch.h"
+#include "game.h"
+#include "gamedef.h"
+
+Game::Game(const std::shared_ptr<Window>& p_window)
+	:
+	p_window(p_window),
+	p_ddraw(std::make_unique<DirectDraw>(p_window->GetGfx())),
+	player(SpriteSheet(L"data/image/pl00.png", p_window->GetGfx(), 32, 48), 0),
+	ball(SpriteSheet(L"data/image/ball-small.png", p_window->GetGfx()), 0),
+	card_manager(CardManager(Card(SpriteSheet(L"data/image/lesanae.png", p_window->GetGfx(), 600, 600), 0))),
+	bumper(SpriteSheet(L"data/image/bumper.png", p_window->GetGfx()), Bumper::Type::VERTICAL, 100, 0)
+{
+	player.SetSpeed(uspeed);
+	player.SetBound(RECT{ -1, -1, p_window->GetWidth(), p_window->GetHeight() });
+	ball.SetBound(RECT{ -1, -1, p_window->GetWidth(), p_window->GetHeight() });
+	ball.SetAngle(Utility::AngleToRad(45.0f));
+	p_ddraw->SetBrushColor(D2D1::ColorF::Lime);
+	p_ddraw->FormatText(L"", nullptr, 32.0f, DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL);
+	card_manager.SetStage(STAGES[stage].c_str());
+
+	ball.SetSpeed(1.0f);
+	// ball.SetScale(2.0f);
+}
+
+void Game::Main()
+{
+	if (card_manager.AllClear())
+	{
+		if (cooldown > 0)
+		{
+			p_ddraw->DrawText(L"All Clear!", Utility::GetRectF(0, 0, p_window->GetWidth(), p_window->GetHeight()));
+			cooldown -= 1;
+		}
+		else
+		{
+			stage += 1;
+			card_manager.SetStage(STAGES[stage].c_str());
+			cooldown = 240;
+		}
+	}
+	else
+	{
+		// card
+		card_manager.ManageCollision(ball);
+
+		// player
+		if ((p_window->keyboard.IsKeyPressed(VK_LEFT) || p_window->keyboard.IsKeyPressed(VK_RIGHT)) &&
+			(p_window->keyboard.IsKeyPressed(VK_UP) || p_window->keyboard.IsKeyPressed(VK_DOWN)))
+		{
+			if (p_window->keyboard.IsKeyPressed(VK_SHIFT))
+				player.SetSpeed(fspeed / sqrt(2.0f));
+			else if (p_window->keyboard.IsKeyPressed(VK_CONTROL))
+				player.SetSpeed(sspeed / sqrt(2.0f));
+			else
+				player.SetSpeed(uspeed / sqrt(2.0f));
+		}
+		else
+		{
+			if (p_window->keyboard.IsKeyPressed(VK_SHIFT))
+				player.SetSpeed(fspeed);
+			else if (p_window->keyboard.IsKeyPressed(VK_CONTROL))
+				player.SetSpeed(sspeed);
+			else
+				player.SetSpeed(uspeed);
+		}
+		// keyboard input
+		if (p_window->keyboard.IsKeyPressed(VK_LEFT) && player.IsInBoundLeft())
+		{
+			player.MoveLeft();
+		}
+		else if (p_window->keyboard.IsKeyPressed(VK_RIGHT) && player.IsInBoundRight())
+		{
+			player.MoveRight();
+		}
+		else
+		{
+			player.DefaultMove();
+		}
+		if (p_window->keyboard.IsKeyPressed(VK_UP) && player.IsInBoundTop())
+		{
+			player.MoveUp();
+		}
+		else if (p_window->keyboard.IsKeyPressed(VK_DOWN) && player.IsInBoundBottom())
+		{
+			player.MoveDown();
+		}
+
+		// ball
+		if (!ball.IsInBoundLeft() || !ball.IsInBoundRight())
+			rotate_const = -3.0f;
+		if (!ball.IsInBoundTop() || !ball.IsInBoundBottom())
+			rotate_const = 3.0f;
+		ball.ManageCollision(player);
+		if (!ball.IsInBoundLeft() || !ball.IsInBoundRight())
+		{
+			ball.SetAngle(PI - ball.GetAngle());
+		}
+		if (!ball.IsInBoundTop() || !ball.IsInBoundBottom())
+		{
+			ball.SetAngle(-ball.GetAngle());
+		}
+		ball.Move();
+	}
+	// card
+	card_manager.Draw();
+
+	// player
+	player.Draw();
+
+	// player's hitbox
+	if (p_window->keyboard.IsKeyPressed(VK_SHIFT))
+	{
+		p_ddraw->FillEllipse({ player.GetPos().x, player.GetPos().y }, player.GetHitbox().GetRadius(), player.GetHitbox().GetRadius());
+	}
+
+	// ball
+	ball.Draw();
+
+	// bumper
+	bumper.Draw();
+
+#ifdef _DEBUG
+	// text
+	// p_ddraw->DrawText(std::to_wstring(ball.GetAngle() / PI * 180.0f).c_str(), Utility::GetRectF(100, 100, p_window->GetWidth(), p_window->GetHeight()));
+	// p_ddraw->DrawEllipse(D2D1::Point2F(ball.GetPos().x, ball.GetPos().y), ball.GetRadius(), ball.GetRadius());
+	Card temp = card_manager.GetCardAt(0);
+	// p_ddraw->DrawText(std::to_wstring(temp.GetRadius()).c_str(), Utility::GetRectF(100, 200, p_window->GetWidth(), p_window->GetHeight()));
+	p_ddraw->DrawHitbox(temp);
+	card_manager.GetCardAt(1).ManageCollision(player);
+	p_ddraw->DrawHitbox(ball);
+	// p_ddraw->DrawLine({ 100, 100 }, { 500, 500 });
+	p_ddraw->DrawHitbox(bumper);
+#endif // _DEBUG
+}

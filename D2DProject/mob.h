@@ -1,0 +1,56 @@
+#pragma once
+
+#include "entity.h"
+
+class Mob : public Entity
+{
+public:
+	/// <summary>
+	/// Get the speed of the mob
+	/// </summary>
+	float GetSpeed() const noexcept;
+	/// <summary>
+	/// Set the speed of the mob
+	/// </summary>
+	void SetSpeed(float speed) noexcept;
+	/// <summary>
+	/// Get the angle of the mob
+	/// </summary>
+	float GetAngle() const noexcept;
+	/// <summary>
+	/// Set the angle of the mob
+	/// </summary>
+	void SetAngle(float angle) noexcept;
+	/// <summary>
+	/// Get the boundary where the mob can exist
+	/// </summary>
+	RECT GetBound() const noexcept;
+	/// <summary>
+	/// Set the boundary where the mob can exist
+	/// </summary>
+	void SetBound(RECT rect) noexcept;
+	/// <summary>
+	/// Check if the mob is within the boundary on the left
+	/// </summary>
+	bool IsInBoundLeft() const noexcept;
+	/// <summary>
+	/// Check if the mob is within the boundary on the right
+	/// </summary>
+	bool IsInBoundRight() const noexcept;
+	/// <summary>
+	/// Check if the mob is within the boundary on the top
+	/// </summary>
+	bool IsInBoundTop() const noexcept;
+	/// <summary>
+	/// Check if the mob is within the boundary on the bottom
+	/// </summary>
+	bool IsInBoundBottom() const noexcept;
+	/// <summary>
+	/// Check if the mob is in the boundary
+	/// </summary>
+	bool IsInBound() const noexcept;
+	virtual void ManageCollision(Entity& entity) override = 0;
+protected:
+	float speed = 0.0f, angle = 0.0f;
+	RECT bound = {}; // Tthe region where the mob can stay active
+};
