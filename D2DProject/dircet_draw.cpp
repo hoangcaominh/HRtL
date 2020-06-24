@@ -86,10 +86,10 @@ void DirectDraw::DrawHitbox(Entity& entity)
 	switch (entity.GetHitbox().GetType())
 	{
 	case Entity::Hitbox::Type::CIRCLE:
-		DrawEllipse({ entity.GetPos().x, entity.GetPos().y }, entity.GetHitbox().GetRadius(), entity.GetHitbox().GetRadius());
+		DrawEllipse({ entity.GetHitbox().GetPos().x, entity.GetHitbox().GetPos().y }, entity.GetHitbox().GetRadius(), entity.GetHitbox().GetRadius());
 		break;
 	case Entity::Hitbox::Type::RECTANGLE:
-		DrawRectangle(D2D1::RectF(entity.GetPosTL().x, entity.GetPosTL().y, entity.GetPosBR().x, entity.GetPosBR().y));
+		DrawRectangle(D2D1::RectF(entity.GetHitbox().GetPosTL().x, entity.GetHitbox().GetPosTL().y, entity.GetHitbox().GetPosBR().x, entity.GetHitbox().GetPosBR().y));
 		break;
 	default:
 		break;

@@ -1,6 +1,11 @@
 #include "pch.h"
 #include "mob.h"
 
+const char* Mob::ClassName() const
+{
+    return "Mob";
+}
+
 float Mob::GetSpeed() const noexcept
 {
     return speed;

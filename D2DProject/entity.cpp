@@ -3,7 +3,7 @@
 
 // hitbox defninition
 
-Entity::Hitbox::Hitbox(Entity& entity, POINTF offset, float width, float height)
+Entity::Hitbox::Hitbox(Entity* entity, POINTF offset, float width, float height)
     :
     entity(entity),
     type(Type::RECTANGLE),
@@ -14,7 +14,7 @@ Entity::Hitbox::Hitbox(Entity& entity, POINTF offset, float width, float height)
 {
 }
 
-Entity::Hitbox::Hitbox(Entity& entity, POINTF offset, float radius)
+Entity::Hitbox::Hitbox(Entity* entity, POINTF offset, float radius)
     :
     entity(entity),
     type(Type::CIRCLE),
@@ -25,9 +25,9 @@ Entity::Hitbox::Hitbox(Entity& entity, POINTF offset, float radius)
 {
 }
 
-Entity::Hitbox::Hitbox(const Hitbox& hitbox)
+Entity::Hitbox::Hitbox(const Hitbox& hitbox, Entity* owner)
     :
-    entity(hitbox.entity),
+    entity(owner),
     type(hitbox.type),
     offset(hitbox.offset),
     width(hitbox.width),
@@ -50,19 +50,27 @@ Entity::Hitbox& Entity::Hitbox::operator=(const Hitbox& hitbox)
     return *this;
 }
 
-POINTF Entity::GetPos() const noexcept
+Entity::Hitbox::~Hitbox()
 {
-    return { pos.x + hitbox.GetOffset().x * scale, pos.y + hitbox.GetOffset().y * scale };
+    if (entity != nullptr)
+    {
+        entity = nullptr;
+    }
 }
 
-POINTF Entity::GetPosTL() const noexcept
+POINTF Entity::Hitbox::GetPos() const noexcept
 {
-    return { GetPos().x - hitbox.GetWidth() / 2, GetPos().y - hitbox.GetHeight() / 2 };
+    return { entity->pos.x + GetOffset().x, entity->pos.y + GetOffset().y };
 }
 
-POINTF Entity::GetPosBR() const noexcept
+POINTF Entity::Hitbox::GetPosTL() const noexcept
 {
-    return { GetPos().x + hitbox.GetWidth() / 2, GetPos().y + hitbox.GetHeight() / 2 };
+    return { GetPos().x - GetWidth() / 2, GetPos().y - GetHeight() / 2 };
+}
+
+POINTF Entity::Hitbox::GetPosBR() const noexcept
+{
+    return { GetPos().x + GetWidth() / 2, GetPos().y + GetHeight() / 2 };
 }
 
 Entity::Hitbox::Type Entity::Hitbox::GetType() const noexcept
@@ -72,56 +80,48 @@ Entity::Hitbox::Type Entity::Hitbox::GetType() const noexcept
 
 POINTF Entity::Hitbox::GetOffset() const noexcept
 {
-    // return { offset.x * entity.scale , offset.y * entity.scale };
-    return offset;
+    return { offset.x * entity->scale , offset.y * entity->scale };
 }
 
 void Entity::Hitbox::SetOffset(POINTF offset) noexcept
 {
-    // this->offset = { offset.x / entity.scale , offset.y / entity.scale };
-    this->offset = offset;
+    this->offset = { offset.x / entity->scale , offset.y / entity->scale };
 }
 
 float Entity::Hitbox::GetWidth() const noexcept
 {
     assert(type == Type::RECTANGLE);
-    // return width * entity.scale;
-    return width;
+    return width * entity->scale;
 }
 
 void Entity::Hitbox::SetWidth(float width) noexcept
 {
     assert(type == Type::RECTANGLE);
-    //this->width = width / entity.scale;
-    this->width = width;
+    this->width = width / entity->scale;
 }
 
 float Entity::Hitbox::GetHeight() const noexcept
 {
     assert(type == Type::RECTANGLE);
-    //return height * entity.scale;
-    return height;
+    return height * entity->scale;
 }
 
 void Entity::Hitbox::SetHeight(float height) noexcept
 {
     assert(type == Type::RECTANGLE);
-    //this->height = height / entity.scale;
-    this->height = height;
+    this->height = height / entity->scale;
 }
 
 float Entity::Hitbox::GetRadius() const noexcept
 {
     assert(type == Type::CIRCLE);
-    //return radius * entity.scale;
-    return radius;
+    return radius * entity->scale;
 }
 
 void Entity::Hitbox::SetRadius(float radius) noexcept
 {
     assert(type == Type::CIRCLE);
-    //this->radius = radius / entity.scale;
-    this->radius = radius;
+    this->radius = radius / entity->scale;
 }
 
 // entity definition
@@ -132,7 +132,7 @@ Entity::Entity()
     pos({}), src({}),
     width(0), height(0),
     scale(0.0f),
-    hitbox(*this, GetCenter(), 0, 0),
+    hitbox(this, GetCenter(), 0, 0),
     flags(0)
 {
 }
@@ -143,9 +143,13 @@ Entity::Entity(const Entity& entity)
     pos(entity.pos), src(entity.src),
     width(entity.width), height(entity.height),
     scale(entity.scale),
-    hitbox(entity.hitbox),
+    hitbox(entity.hitbox, this),
     flags(entity.flags)
 {
+}
+const char* Entity::ClassName() const
+{
+    return "Entity";
 }
 /*
 Entity& Entity::operator=(const Entity& entity)
@@ -219,8 +223,8 @@ Entity::Hitbox Entity::GetHitbox() const noexcept
 
 float Entity::GetDistance(Entity& entity) const noexcept
 {
-    return sqrt((entity.GetPos().x - GetPos().x) * (entity.GetPos().x - GetPos().x) +
-        (entity.GetPos().y - GetPos().y) * (entity.GetPos().y - GetPos().y));
+    return sqrt((entity.hitbox.GetPos().x - hitbox.GetPos().x) * (entity.hitbox.GetPos().x - hitbox.GetPos().x) +
+        (entity.hitbox.GetPos().y - hitbox.GetPos().y) * (entity.hitbox.GetPos().y - hitbox.GetPos().y));
 }
 
 float Entity::GetScale() const noexcept
@@ -236,45 +240,45 @@ void Entity::SetScale(float scale) noexcept
 bool Entity::IsCollided(Entity& e1, Entity& e2) noexcept
 {
     if (e1.GetHitbox().GetType() == Hitbox::Type::CIRCLE && e2.GetHitbox().GetType() == Hitbox::Type::CIRCLE)
-        return (e1.GetPos().x - e2.GetPos().x) * (e1.GetPos().x - e2.GetPos().x) +
-        (e1.GetPos().y - e2.GetPos().y) * (e1.GetPos().y - e2.GetPos().y) <
+        return (e1.hitbox.GetPos().x - e2.hitbox.GetPos().x) * (e1.hitbox.GetPos().x - e2.hitbox.GetPos().x) +
+        (e1.hitbox.GetPos().y - e2.hitbox.GetPos().y) * (e1.hitbox.GetPos().y - e2.hitbox.GetPos().y) <
         (e1.GetHitbox().GetRadius() + e2.GetHitbox().GetRadius()) * (e1.GetHitbox().GetRadius() + e2.GetHitbox().GetRadius());
     if (e1.GetHitbox().GetType() == Hitbox::Type::RECTANGLE && e2.GetHitbox().GetType() == Hitbox::Type::RECTANGLE)
-        return e1.GetPos().x - e2.GetPos().x < e2.GetWidth() &&
-        e2.GetPos().x - e1.GetPos().x < e1.GetWidth() &&
-        e1.GetPos().y - e2.GetPos().y < e2.GetHeight() &&
-        e2.GetPos().y - e1.GetPos().y < e1.GetHeight();
+        return e1.hitbox.GetPos().x - e2.hitbox.GetPos().x < e2.GetWidth() &&
+        e2.hitbox.GetPos().x - e1.hitbox.GetPos().x < e1.GetWidth() &&
+        e1.hitbox.GetPos().y - e2.hitbox.GetPos().y < e2.GetHeight() &&
+        e2.hitbox.GetPos().y - e1.hitbox.GetPos().y < e1.GetHeight();
     else
     {
         POINTF center;
         if (e1.GetHitbox().GetType() == Hitbox::Type::CIRCLE && e2.GetHitbox().GetType() == Hitbox::Type::RECTANGLE)
         {
-            center = e1.GetPos();
-            if (e1.GetPos().x < e2.GetPosTL().x)
-                center.x = e2.GetPosTL().x;
-            else if (e1.GetPos().x >= e2.GetPosBR().x)
-                center.x = e2.GetPosBR().x;
-            if (e1.GetPos().y < e2.GetPosTL().y)
-                center.y = e2.GetPosTL().y;
-            else if (e1.GetPos().y >= e2.GetPosBR().y)
-                center.y = e2.GetPosBR().y;
-            return (e1.GetPos().x - center.x) * (e1.GetPos().x - center.x) +
-                (e1.GetPos().y - center.y) * (e1.GetPos().y - center.y) <
+            center = e1.hitbox.GetPos();
+            if (e1.hitbox.GetPos().x < e2.hitbox.GetPosTL().x)
+                center.x = e2.hitbox.GetPosTL().x;
+            else if (e1.hitbox.GetPos().x >= e2.hitbox.GetPosBR().x)
+                center.x = e2.hitbox.GetPosBR().x;
+            if (e1.hitbox.GetPos().y < e2.hitbox.GetPosTL().y)
+                center.y = e2.hitbox.GetPosTL().y;
+            else if (e1.hitbox.GetPos().y >= e2.hitbox.GetPosBR().y)
+                center.y = e2.hitbox.GetPosBR().y;
+            return (e1.hitbox.GetPos().x - center.x) * (e1.hitbox.GetPos().x - center.x) +
+                (e1.hitbox.GetPos().y - center.y) * (e1.hitbox.GetPos().y - center.y) <
                 e1.GetHitbox().GetRadius() * e1.GetHitbox().GetRadius();
         }
         else if (e1.GetHitbox().GetType() == Hitbox::Type::RECTANGLE && e2.GetHitbox().GetType() == Hitbox::Type::CIRCLE)
         {
-            center = e2.GetPos();
-            if (e2.GetPos().x < e1.GetPosTL().x)
-                center.x = e1.GetPosTL().x;
-            else if (e2.GetPos().x >= e1.GetPosBR().x)
-                center.x = e1.GetPosBR().x;
-            if (e2.GetPos().y < e1.GetPosTL().y)
-                center.y = e1.GetPosTL().y;
-            else if (e2.GetPos().y >= e1.GetPosBR().y)
-                center.y = e1.GetPosBR().y;
-            return (e2.GetPos().x - center.x) * (e2.GetPos().x - center.x) +
-                (e2.GetPos().y - center.y) * (e2.GetPos().y - center.y) <
+            center = e2.hitbox.GetPos();
+            if (e2.hitbox.GetPos().x < e1.hitbox.GetPosTL().x)
+                center.x = e1.hitbox.GetPosTL().x;
+            else if (e2.hitbox.GetPos().x >= e1.hitbox.GetPosBR().x)
+                center.x = e1.hitbox.GetPosBR().x;
+            if (e2.hitbox.GetPos().y < e1.hitbox.GetPosTL().y)
+                center.y = e1.hitbox.GetPosTL().y;
+            else if (e2.hitbox.GetPos().y >= e1.hitbox.GetPosBR().y)
+                center.y = e1.hitbox.GetPosBR().y;
+            return (e2.hitbox.GetPos().x - center.x) * (e2.hitbox.GetPos().x - center.x) +
+                (e2.hitbox.GetPos().y - center.y) * (e2.hitbox.GetPos().y - center.y) <
                 e2.GetHitbox().GetRadius() * e2.GetHitbox().GetRadius();
         }
         else

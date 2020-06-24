@@ -11,6 +11,7 @@ public:
 	Ball& operator= (const Ball&) = delete;
 	~Ball() = default;
 
+	const char* ClassName() const override final;
 	void Draw() override;
 
 	void ManageCollision(Entity& entity) override final;

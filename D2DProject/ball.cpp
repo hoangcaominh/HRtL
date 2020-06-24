@@ -15,8 +15,13 @@ Ball::Ball(SpriteSheet sprite, DWORD flags)
 	scale = 1.0f;
 	speed = 7.0f;
 	angle = 0.0f;
-	hitbox = Hitbox(*this, { (float)width / 2, (float)height / 2 }, 24.0f);
+	hitbox = Hitbox(this, { (float)width / 2, (float)height / 2 }, 24.0f);
 	this->flags = flags;
+}
+
+const char* Ball::ClassName() const
+{
+	return "Ball";
 }
 
 void Ball::Draw()
@@ -35,15 +40,15 @@ void Ball::Draw()
 
 void Ball::ManageCollision(Entity& entity)
 {
-	if (IsCollided(*this, entity))
+	if (strcmp(entity.ClassName(), "Player") == 0 && IsCollided(*this, entity))
 	{
 		if (flags & ENTITY_LETHAL)
 		{
 			throw std::runtime_error("Player is fucking dead!");
 		}
 
-		angle = acos((GetPos().x - entity.GetPos().x) / GetDistance(entity));
-		if (entity.GetPos().y < GetPos().y)
+		angle = acos((GetHitbox().GetPos().x - entity.GetHitbox().GetPos().x) / GetDistance(entity));
+		if (entity.GetHitbox().GetPos().y < GetHitbox().GetPos().y)
 			angle = -angle;
 	}
 

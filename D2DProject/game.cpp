@@ -9,18 +9,18 @@ Game::Game(const std::shared_ptr<Window>& p_window)
 	player(SpriteSheet(L"data/image/pl00.png", p_window->GetGfx(), 32, 48), 0),
 	ball(SpriteSheet(L"data/image/ball-small.png", p_window->GetGfx()), 0),
 	card_manager(CardManager(Card(SpriteSheet(L"data/image/lesanae.png", p_window->GetGfx(), 600, 600), 0))),
-	bumper(SpriteSheet(L"data/image/bumper.png", p_window->GetGfx()), Bumper::Type::VERTICAL, 100, 0)
+	bumper(SpriteSheet(L"data/image/bumper.png", p_window->GetGfx()), Bumper::Type::VERTICAL, 200, 0)
 {
 	player.SetSpeed(uspeed);
 	player.SetBound(RECT{ -1, -1, p_window->GetWidth(), p_window->GetHeight() });
 	ball.SetBound(RECT{ -1, -1, p_window->GetWidth(), p_window->GetHeight() });
 	ball.SetAngle(Utility::AngleToRad(45.0f));
 	p_ddraw->SetBrushColor(D2D1::ColorF::Lime);
-	p_ddraw->FormatText(L"", nullptr, 32.0f, DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL);
+	p_ddraw->FormatText(L"", nullptr, 18.0f, DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL);
 	card_manager.SetStage(STAGES[stage].c_str());
 
 	ball.SetSpeed(1.0f);
-	// ball.SetScale(2.0f);
+	ball.SetScale(2.0f);
 }
 
 void Game::Main()
@@ -111,7 +111,8 @@ void Game::Main()
 	// player's hitbox
 	if (p_window->keyboard.IsKeyPressed(VK_SHIFT))
 	{
-		p_ddraw->FillEllipse({ player.GetPos().x, player.GetPos().y }, player.GetHitbox().GetRadius(), player.GetHitbox().GetRadius());
+		p_ddraw->FillEllipse({ player.GetHitbox().GetPos().x, player.GetHitbox().GetPos().y }, player.GetHitbox().GetRadius(), player.GetHitbox().GetRadius());
+		// p_ddraw->DrawRectangle(D2D1::RectF(player.GetHitbox().GetPosTL().x, player.GetHitbox().GetPosTL().y, player.GetHitbox().GetPosBR().x, player.GetHitbox().GetPosBR().y));
 	}
 
 	// ball
@@ -123,13 +124,15 @@ void Game::Main()
 #ifdef _DEBUG
 	// text
 	// p_ddraw->DrawText(std::to_wstring(ball.GetAngle() / PI * 180.0f).c_str(), Utility::GetRectF(100, 100, p_window->GetWidth(), p_window->GetHeight()));
-	// p_ddraw->DrawEllipse(D2D1::Point2F(ball.GetPos().x, ball.GetPos().y), ball.GetRadius(), ball.GetRadius());
-	Card temp = card_manager.GetCardAt(0);
-	// p_ddraw->DrawText(std::to_wstring(temp.GetRadius()).c_str(), Utility::GetRectF(100, 200, p_window->GetWidth(), p_window->GetHeight()));
-	p_ddraw->DrawHitbox(temp);
+	// p_ddraw->DrawEllipse(D2D1::Point2F(ball.GetHitbox().GetPos().x, ball.GetHitbox().GetPos().y), ball.GetRadius(), ball.GetRadius());
+	for (auto i = 0; i <= 12; ++i)
+	{
+		Card temp = card_manager.GetCardAt(i);
+		// p_ddraw->DrawText(std::to_wstring(temp.GetRadius()).c_str(), Utility::GetRectF(100, 200, p_window->GetWidth(), p_window->GetHeight()));
+		p_ddraw->DrawHitbox(temp);
+	}
 	card_manager.GetCardAt(1).ManageCollision(player);
 	p_ddraw->DrawHitbox(ball);
-	// p_ddraw->DrawLine({ 100, 100 }, { 500, 500 });
 	p_ddraw->DrawHitbox(bumper);
 #endif // _DEBUG
 }

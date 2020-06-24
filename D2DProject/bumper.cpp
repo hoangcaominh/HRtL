@@ -14,12 +14,12 @@ Bumper::Bumper(SpriteSheet sprite, Type type, int length, DWORD flags)
 	case Type::VERTICAL:
 		width = sprite.GetSpriteWidth();
 		height = sprite.GetSpriteHeight();
-		hitbox = Hitbox(*this, { (float)width / 2, (float)length / 2 }, 6.0f, (float)length);
+		hitbox = Hitbox(this, { (float)width / 2, (float)length / 2 }, (float)width, (float)length);
 		break;
 	case Type::HORIZONTAL:
 		width = sprite.GetSpriteHeight();
 		height = sprite.GetSpriteWidth();
-		hitbox = Hitbox(*this, { (float)length / 2, (float)height / 2 }, (float)length, 6.0f);
+		hitbox = Hitbox(this, { (float)length / 2, (float)height / 2 }, (float)length, (float)height);
 		break;
 	default:
 		// should not get any exception here
@@ -27,6 +27,11 @@ Bumper::Bumper(SpriteSheet sprite, Type type, int length, DWORD flags)
 	}
 	scale = 1.0f;
 	this->flags = flags;
+}
+
+const char* Bumper::ClassName() const
+{
+	return "Bumper";
 }
 
 void Bumper::Draw()
@@ -46,4 +51,8 @@ void Bumper::Draw()
 	GetSprite()->SetTransform(final_transform);
 	GetSprite()->DrawFrame(0, src, pos, scale);
 	GetSprite()->LockTransform();
+}
+
+void Bumper::ManageCollision(Entity& entity)
+{
 }

@@ -13,8 +13,13 @@ Player::Player(SpriteSheet sprite, DWORD flags)
 	height = sprite.GetSpriteHeight();
 	scale = 2.0f;
 	speed = 3.0f;
-	hitbox = Hitbox(*this, { (float)width / 2, (float)height / 2 }, 10.0f);
+	hitbox = Hitbox(this, { (float)width / 2, (float)height / 2 }, 5.0f);
 	this->flags = flags;
+}
+
+const char* Player::ClassName() const
+{
+	return "Player";
 }
 
 void Player::Draw()

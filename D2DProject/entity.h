@@ -31,7 +31,7 @@ public:
 		/// <param name="offset">Relative position of the hitbox to the top left position of the sprite</param>
 		/// <param name="width">The horizontal length of the hitbox</param>
 		/// <param name="height">The vertical length of the hitbox</param>
-		Hitbox(Entity& entity, POINTF offset, float width, float height);
+		Hitbox(Entity* entity, POINTF offset, float width, float height);
 		/// <summary>
 		/// Initialize a CIRCLE type hitbox
 		/// </summary>
@@ -39,11 +39,28 @@ public:
 		/// <param name="offset">Relative position of the hitbox to the top left position of the sprite</param>
 		/// <param name="radius">The radius of the hitbox</param>
 		/// <returns></returns>
-		Hitbox(Entity& entity, POINTF offset, float radius);
-		Hitbox(const Hitbox& hitbox);
+		Hitbox(Entity* entity, POINTF offset, float radius);
+		/// <summary>
+		/// Hitbox's copy constructor, with the exception of the entity's pointer being its own
+		/// </summary>
+		/// <param name="hitbox">Hitbox to copy</param>
+		/// <param name="owner">Pointer to self's entity</param>
+		Hitbox(const Hitbox& hitbox, Entity* owner);
 		Hitbox& operator= (const Hitbox& hitbox);
-		~Hitbox() = default;
+		~Hitbox();
 
+		/// <summary>
+		/// Get the positon of both RECTANGLE and CIRCLE type hitbox
+		/// </summary>
+		POINTF GetPos() const noexcept;
+		/// <summary>
+		/// Get the top left corner position of the RECTANGLE type hitbox
+		/// </summary>
+		POINTF GetPosTL() const noexcept;
+		/// <summary>
+		/// Get the bottom right corner position of the RECTANGLE type hitbox
+		/// </summary>
+		POINTF GetPosBR() const noexcept;
 		/// <summary>
 		/// Get the type of the hitbox
 		/// </summary>
@@ -87,7 +104,7 @@ public:
 		/// </summary>
 		void SetRadius(float radius) noexcept;
 	private:
-		Entity& entity;
+		Entity* entity;
 		Type type;
 		POINTF offset; // offset of the center position, referencing to the top left corner of the sprite
 		float width, height, radius; // The width and height or the radius of the hitbox
@@ -99,6 +116,10 @@ public:
 	Entity& operator= (const Entity& entity) = default;
 	~Entity() = default;
 	
+	/// <summary>
+	/// Get the classname of the entity
+	/// </summary>
+	virtual const char* ClassName() const;
 	/// <summary>
 	/// Get the top left corner position of the entity
 	/// </summary>
@@ -143,18 +164,6 @@ public:
 	/// Get the hitbox of the entity
 	/// </summary>
 	Hitbox GetHitbox() const noexcept;
-	/// <summary>
-	/// Get the positon of the hitbox
-	/// </summary>
-	POINTF GetPos() const noexcept;
-	/// <summary>
-	/// Get the top left corner position of the RECTANGLE type hitbox
-	/// </summary>
-	POINTF GetPosTL() const noexcept;
-	/// <summary>
-	/// Get the bottom right corner position of the RECTANGLE type hitbox
-	/// </summary>
-	POINTF GetPosBR() const noexcept;
 	/// <summary>
 	/// Get the distance between 2 entities based on hitboxes
 	/// </summary>

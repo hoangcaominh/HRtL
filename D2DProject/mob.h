@@ -5,6 +5,7 @@
 class Mob : public Entity
 {
 public:
+	virtual const char* ClassName() const override;
 	/// <summary>
 	/// Get the speed of the mob
 	/// </summary>

@@ -17,8 +17,9 @@ public:
 	Bumper& operator= (const Bumper&) = delete;
 	~Bumper() = default;
 
+	virtual const char* ClassName() const override;
 	void Draw() override;
-	void ManageCollision(Entity& entity) override {}
+	void ManageCollision(Entity& entity) override;
 private:
 	Type type;
 	int length;

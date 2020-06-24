@@ -13,7 +13,7 @@ Card::Card(SpriteSheet sprite, DWORD flags)
 	width = sprite.GetSpriteWidth();
 	height = sprite.GetSpriteHeight();
 	scale = 0.1f;
-	hitbox = Hitbox(*this, { (float)width / 2, (float)height / 2 }, 50.0f, 50.0f);
+	hitbox = Hitbox(this, { (float)width / 2, (float)height / 2 }, (float)width * 5 / 6, (float)height * 5 / 6);
 	this->flags = flags;
 }
 
@@ -35,6 +35,10 @@ Card::Card(const Card& card)
 {
 }
 */
+const char* Card::ClassName() const
+{
+	return "Card";
+}
 void Card::Draw()
 {
 	if (IsActive())
@@ -60,14 +64,17 @@ void Card::Deactivate() noexcept
 
 void Card::ManageCollision(Entity& entity) noexcept
 {
-	if (IsCollided(*this, entity) && !is_hit)
+	if (strcmp(entity.ClassName(), "Ball") == 0)
 	{
-		Deactivate();
-		is_hit = true;
-	}
-	else if (!IsCollided(*this, entity) && is_hit)
-	{
-		is_hit = false;
+		if (IsCollided(*this, entity) && !is_hit)
+		{
+			Deactivate();
+			is_hit = true;
+		}
+		else if (!IsCollided(*this, entity) && is_hit)
+		{
+			is_hit = false;
+		}
 	}
 }
 

@@ -12,6 +12,7 @@ public:
 	Card& operator= (const Card&) = default;
 	~Card() = default;
 
+	const char* ClassName() const override final;
 	void Draw() override;
 
 	bool IsActive() const noexcept;
