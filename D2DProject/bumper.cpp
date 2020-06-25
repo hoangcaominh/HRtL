@@ -1,6 +1,8 @@
 #include "pch.h"
 #include "bumper.h"
 
+using namespace D2D1;
+
 Bumper::Bumper(SpriteSheet sprite, Type type, int length, DWORD flags)
 	:
 	type(type),
@@ -29,20 +31,19 @@ Bumper::Bumper(SpriteSheet sprite, Type type, int length, DWORD flags)
 	this->flags = flags;
 }
 
-const char* Bumper::ClassName() const
+Entity::Type Bumper::GetType() const
 {
-	return "Bumper";
+	return Entity::Type::BUMPER;
 }
 
 void Bumper::Draw()
 {
-	// TODO: Make the hitbox also match with the scaled image
-	D2D1_MATRIX_3X2_F transform = D2D1::Matrix3x2F::Scale(D2D1::SizeF(1.0f, (float)length), D2D1::Point2F(pos.x, pos.y)), final_transform;
+	D2D1_MATRIX_3X2_F transform = Matrix3x2F::Scale(SizeF(1.0f, (float)length), Point2F(pos.x, pos.y)), final_transform;
 	// GetSprite()->Scale(1.0f, (float)length, pos);
 	if (type == Type::HORIZONTAL)
 	{
 		// GetSprite()->Rotate(90.0f, { GetCorner().x + GetHitbox().GetOffset().y, GetCorner().y + GetHitbox().GetOffset().y });
-		final_transform = transform * D2D1::Matrix3x2F::Rotation(-90.0f, D2D1::Point2F(GetCorner().x + GetHitbox().GetOffset().y, GetCorner().y + GetHitbox().GetOffset().y));
+		final_transform = transform * Matrix3x2F::Rotation(-90.0f, Point2F(GetCorner().x + GetHitbox().GetOffset().y, GetCorner().y + GetHitbox().GetOffset().y));
 	}
 	else
 	{

@@ -2,6 +2,7 @@
 #include "sprite_sheet.h"
 #include "dxerr.h"
 
+using namespace D2D1;
 using namespace Microsoft::WRL;
 
 SpriteSheet::SpriteSheet(const wchar_t* filename, const std::shared_ptr<Graphics>& p_gfx) : p_gfx(p_gfx)
@@ -136,10 +137,10 @@ void SpriteSheet::DrawImage(POINT src, POINTF dest)
 {
 	p_gfx->GetRenderTarget()->DrawBitmap(
 		p_bmp.Get(), // bitmap
-		D2D1::RectF(dest.x, dest.y, dest.x + p_bmp->GetSize().width, dest.y + p_bmp->GetSize().height), // destination rect
+		RectF(dest.x, dest.y, dest.x + p_bmp->GetSize().width, dest.y + p_bmp->GetSize().height), // destination rect
 		1.0f, // opacity
 		D2D1_BITMAP_INTERPOLATION_MODE::D2D1_BITMAP_INTERPOLATION_MODE_NEAREST_NEIGHBOR,
-		D2D1::RectF((float)src.x, (float)src.y, (float)src.x + p_bmp->GetSize().width, (float)src.y + p_bmp->GetSize().height) // source rect
+		RectF((float)src.x, (float)src.y, (float)src.x + p_bmp->GetSize().width, (float)src.y + p_bmp->GetSize().height) // source rect
 	);
 }
 
@@ -147,10 +148,10 @@ void SpriteSheet::DrawFrame(unsigned int index, POINT src, POINTF dest, float mu
 {
 	p_gfx->GetRenderTarget()->DrawBitmap(
 		p_bmp.Get(), // bitmap
-		D2D1::RectF(dest.x, dest.y, dest.x + sprite_width * multiplier, dest.y + sprite_height * multiplier), // destination rect
+		RectF(dest.x, dest.y, dest.x + sprite_width * multiplier, dest.y + sprite_height * multiplier), // destination rect
 		1.0f, // opacity
 		D2D1_BITMAP_INTERPOLATION_MODE::D2D1_BITMAP_INTERPOLATION_MODE_NEAREST_NEIGHBOR,
-		D2D1::RectF(
+		RectF(
 			(float)(src.x + (index % sprite_row_count) * sprite_width),
 			(float)(src.y + (index / sprite_row_count) * sprite_height),
 			(float)(src.x + (index % sprite_row_count) * sprite_width) + sprite_width,
@@ -161,12 +162,12 @@ void SpriteSheet::DrawFrame(unsigned int index, POINT src, POINTF dest, float mu
 
 void SpriteSheet::Scale(float width, float height, POINTF center)
 {
-	p_gfx->GetRenderTarget()->SetTransform(D2D1::Matrix3x2F::Scale(D2D1::SizeF(width, height), D2D1::Point2F(center.x, center.y)));
+	p_gfx->GetRenderTarget()->SetTransform(Matrix3x2F::Scale(SizeF(width, height), Point2F(center.x, center.y)));
 }
 
 void SpriteSheet::Rotate(float angle, POINTF center)
 {
-	p_gfx->GetRenderTarget()->SetTransform(D2D1::Matrix3x2F::Rotation(angle, D2D1::Point2F(center.x, center.y)));
+	p_gfx->GetRenderTarget()->SetTransform(Matrix3x2F::Rotation(angle, Point2F(center.x, center.y)));
 }
 
 void SpriteSheet::SetTransform(const D2D1_MATRIX_3X2_F& transform)
@@ -176,5 +177,5 @@ void SpriteSheet::SetTransform(const D2D1_MATRIX_3X2_F& transform)
 
 void SpriteSheet::LockTransform()
 {
-	p_gfx->GetRenderTarget()->SetTransform(D2D1::Matrix3x2F::Identity());
+	p_gfx->GetRenderTarget()->SetTransform(Matrix3x2F::Identity());
 }

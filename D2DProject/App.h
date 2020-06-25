@@ -23,6 +23,7 @@ private:
 		L"Start",
 		L"Quit"
 	};
+	int cooldown, maxcooldown;
 
 	// game
 	std::unique_ptr<Game> p_game;

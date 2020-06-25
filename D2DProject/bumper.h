@@ -15,9 +15,9 @@ public:
 	Bumper(SpriteSheet sprite, Type type, int length, DWORD flags);
 	Bumper(const Bumper&) = delete;
 	Bumper& operator= (const Bumper&) = delete;
-	~Bumper() = default;
+	~Bumper() override = default;
 
-	virtual const char* ClassName() const override;
+	virtual Entity::Type GetType() const override;
 	void Draw() override;
 	void ManageCollision(Entity& entity) override;
 private:

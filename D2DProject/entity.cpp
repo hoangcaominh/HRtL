@@ -147,9 +147,9 @@ Entity::Entity(const Entity& entity)
     flags(entity.flags)
 {
 }
-const char* Entity::ClassName() const
+Entity::Type Entity::GetType() const
 {
-    return "Entity";
+    return Type::ENTITY;
 }
 /*
 Entity& Entity::operator=(const Entity& entity)

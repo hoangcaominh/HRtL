@@ -28,10 +28,18 @@ public:
 	Keyboard(const Keyboard&) = delete;
 	Keyboard& operator= (const Keyboard&) = delete;
 	// key event
+	/// <summary>
+	/// Check if a certain key is pressed
+	/// </summary>
+	/// <param name="keycode">The</param>
 	bool IsKeyPressed(unsigned char keycode) const noexcept;
 	std::optional<Event> ReadKey() noexcept;
 	bool IsKeyEmpty() const noexcept;
 	void ClearKey() noexcept;
+	/// <summary>
+	/// Check if there are any keys pressed
+	/// </summary>
+	bool IsAnyKeyPressed() const noexcept;
 	// char event
 	std::optional<unsigned char> ReadChar() noexcept;
 	bool IsCharEmpty() noexcept;

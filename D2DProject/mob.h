@@ -5,7 +5,12 @@
 class Mob : public Entity
 {
 public:
-	virtual const char* ClassName() const override;
+	explicit Mob();
+	Mob(const Mob&) = default;
+	Mob& operator= (const Mob&) = default;
+	virtual ~Mob() override = default;
+
+	virtual Entity::Type GetType() const override;
 	/// <summary>
 	/// Get the speed of the mob
 	/// </summary>

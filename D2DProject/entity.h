@@ -15,6 +15,16 @@
 class Entity
 {
 public:
+	enum class Type
+	{
+		ENTITY,
+		CARD,
+		BUMPER,
+		MOB,
+		BALL,
+		PLAYER,
+	};
+
 	class Hitbox
 	{
 	public:
@@ -114,12 +124,12 @@ public:
 	Entity();
 	Entity(const Entity& entity);
 	Entity& operator= (const Entity& entity) = default;
-	~Entity() = default;
+	virtual ~Entity() = default;
 	
 	/// <summary>
 	/// Get the classname of the entity
 	/// </summary>
-	virtual const char* ClassName() const;
+	virtual Entity::Type GetType() const;
 	/// <summary>
 	/// Get the top left corner position of the entity
 	/// </summary>

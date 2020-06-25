@@ -35,10 +35,11 @@ Card::Card(const Card& card)
 {
 }
 */
-const char* Card::ClassName() const
+Entity::Type Card::GetType() const
 {
-	return "Card";
+	return Type::CARD;
 }
+
 void Card::Draw()
 {
 	if (IsActive())
@@ -64,7 +65,7 @@ void Card::Deactivate() noexcept
 
 void Card::ManageCollision(Entity& entity) noexcept
 {
-	if (strcmp(entity.ClassName(), "Ball") == 0)
+	if (entity.GetType() == Entity::Type::BALL)
 	{
 		if (IsCollided(*this, entity) && !is_hit)
 		{

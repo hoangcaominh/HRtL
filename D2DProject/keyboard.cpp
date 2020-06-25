@@ -65,6 +65,11 @@ void Keyboard::ClearKey() noexcept
 	key_buffer = std::queue<Event>();
 }
 
+bool Keyboard::IsAnyKeyPressed() const noexcept
+{
+	return key_state.any();
+}
+
 std::optional<unsigned char> Keyboard::ReadChar() noexcept
 {
 	if (char_buffer.size() > 0u)

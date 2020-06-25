@@ -17,9 +17,9 @@ Player::Player(SpriteSheet sprite, DWORD flags)
 	this->flags = flags;
 }
 
-const char* Player::ClassName() const
+Entity::Type Player::GetType() const
 {
-	return "Player";
+	return Type::PLAYER;
 }
 
 void Player::Draw()
@@ -40,21 +40,33 @@ void Player::DefaultMove()
 void Player::MoveLeft()
 {
 	src = FrameSelect(4, 1);
-	pos.x -= speed;
+	if (IsInBoundLeft())
+	{
+		pos.x -= speed;
+	}
 }
 
 void Player::MoveRight()
 {
 	src = FrameSelect(4, 2);
-	pos.x += speed;
+	if (IsInBoundRight())
+	{
+		pos.x += speed;
+	}
 }
 
 void Player::MoveUp()
 {
-	pos.y -= speed;
+	if (IsInBoundTop())
+	{
+		pos.y -= speed;
+	}
 }
 
 void Player::MoveDown()
 {
-	pos.y += speed;
+	if (IsInBoundBottom())
+	{
+		pos.y += speed;
+	}
 }

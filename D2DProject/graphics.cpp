@@ -2,6 +2,8 @@
 #include "graphics.h"
 #include "dxerr.h"
 
+using namespace D2D1;
+
 Graphics::Graphics(HWND hWnd)
 {
 	GFX_THROW_FAILED(D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, p_factory.ReleaseAndGetAddressOf()));
@@ -9,8 +11,8 @@ Graphics::Graphics(HWND hWnd)
 	RECT rect;
 	GetClientRect(hWnd, &rect);
 	GFX_THROW_FAILED(p_factory->CreateHwndRenderTarget(
-		D2D1::RenderTargetProperties(), 
-		D2D1::HwndRenderTargetProperties(hWnd, D2D1::SizeU(rect.right - rect.left, rect.bottom - rect.top)), 
+		RenderTargetProperties(), 
+		HwndRenderTargetProperties(hWnd, SizeU(rect.right - rect.left, rect.bottom - rect.top)), 
 		&p_rendertarget
 	));
 }

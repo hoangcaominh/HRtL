@@ -19,9 +19,9 @@ Ball::Ball(SpriteSheet sprite, DWORD flags)
 	this->flags = flags;
 }
 
-const char* Ball::ClassName() const
+Entity::Type Ball::GetType() const
 {
-	return "Ball";
+	return Entity::Type::BALL;
 }
 
 void Ball::Draw()
@@ -40,7 +40,7 @@ void Ball::Draw()
 
 void Ball::ManageCollision(Entity& entity)
 {
-	if (strcmp(entity.ClassName(), "Player") == 0 && IsCollided(*this, entity))
+	if (entity.GetType() == Entity::Type::PLAYER && IsCollided(*this, entity))
 	{
 		if (flags & ENTITY_LETHAL)
 		{

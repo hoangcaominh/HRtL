@@ -9,9 +9,9 @@ public:
 	Ball(SpriteSheet sprite, DWORD flags);
 	Ball(const Ball&) = delete;
 	Ball& operator= (const Ball&) = delete;
-	~Ball() = default;
+	~Ball() override = default;
 
-	const char* ClassName() const override final;
+	Entity::Type GetType() const override final;
 	void Draw() override;
 
 	void ManageCollision(Entity& entity) override final;

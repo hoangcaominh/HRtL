@@ -18,7 +18,7 @@ public:
 	Game& operator= (const Game&) = delete;
 	~Game() = default;
 
-	void Main();
+	int Main();
 private:
 	std::shared_ptr<Window> p_window;
 
@@ -28,7 +28,6 @@ private:
 	const float uspeed = 4.0f, fspeed = 2.0f, sspeed = 6.0f;
 	// ball
 	Ball ball;
-	float rotate_angle = 0.0f, rotate_const = 3.0f;
 	// card manager
 	CardManager card_manager;
 	int cooldown = 240, stage = 0;

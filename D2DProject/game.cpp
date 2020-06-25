@@ -2,6 +2,8 @@
 #include "game.h"
 #include "gamedef.h"
 
+using namespace D2D1;
+
 Game::Game(const std::shared_ptr<Window>& p_window)
 	:
 	p_window(p_window),
@@ -11,128 +13,148 @@ Game::Game(const std::shared_ptr<Window>& p_window)
 	card_manager(CardManager(Card(SpriteSheet(L"data/image/lesanae.png", p_window->GetGfx(), 600, 600), 0))),
 	bumper(SpriteSheet(L"data/image/bumper.png", p_window->GetGfx()), Bumper::Type::VERTICAL, 200, 0)
 {
-	player.SetSpeed(uspeed);
 	player.SetBound(RECT{ -1, -1, p_window->GetWidth(), p_window->GetHeight() });
 	ball.SetBound(RECT{ -1, -1, p_window->GetWidth(), p_window->GetHeight() });
 	ball.SetAngle(Utility::AngleToRad(45.0f));
-	p_ddraw->SetBrushColor(D2D1::ColorF::Lime);
-	p_ddraw->FormatText(L"", nullptr, 18.0f, DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL);
+	p_ddraw->SetBrushColor(ColorF::Lime);
+	p_ddraw->FormatText(L"", nullptr, 32.0f, DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL);
 	card_manager.SetStage(STAGES[stage].c_str());
-
-	ball.SetSpeed(1.0f);
-	ball.SetScale(2.0f);
 }
 
-void Game::Main()
+int Game::Main()
 {
-	if (card_manager.AllClear())
+	// Force quit
+	if (GetKeyState(VK_ESCAPE) < 0)
 	{
-		if (cooldown > 0)
-		{
-			p_ddraw->DrawText(L"All Clear!", Utility::GetRectF(0, 0, p_window->GetWidth(), p_window->GetHeight()));
+		return -1;
+	}
+	// All clear
+	else if (stage == sizeof(STAGES) / sizeof(STAGES[0]))
+	{
+		p_ddraw->DrawText(L"Thank you for playing!", RectF(120.0f, 250.0f, (float)p_window->GetWidth(), (float)p_window->GetHeight()));
+		if (cooldown == 0)
+			return 1;
+		else
 			cooldown -= 1;
+	}
+	// In game
+	else 
+	{
+		if (card_manager.AllClear())
+		{
+			if (cooldown > 0)
+			{
+				p_ddraw->DrawText(L"All Clear!", Utility::GetRectF(0, 0, p_window->GetWidth(), p_window->GetHeight()));
+				cooldown -= 1;
+			}
+			else
+			{
+				stage += 1;
+				if (stage != sizeof(STAGES) / sizeof(STAGES[0])) // next stage init
+				{
+					card_manager.SetStage(STAGES[stage].c_str());
+					cooldown = stage == sizeof(STAGES) / sizeof(STAGES[0]) ? 600 : 240;
+				}
+				else // All-clear screen init
+				{
+					p_ddraw->SetBrushColor(ColorF::White);
+					p_ddraw->FormatText(L"", nullptr, 56.0f, DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL);
+					cooldown = 600;
+				}
+			}
 		}
 		else
 		{
-			stage += 1;
-			card_manager.SetStage(STAGES[stage].c_str());
-			cooldown = 240;
+			// card
+			card_manager.ManageCollision(ball);
+
+			// player
+			if ((p_window->keyboard.IsKeyPressed(VK_LEFT) || p_window->keyboard.IsKeyPressed(VK_RIGHT)) &&
+				(p_window->keyboard.IsKeyPressed(VK_UP) || p_window->keyboard.IsKeyPressed(VK_DOWN)))
+			{
+				if (p_window->keyboard.IsKeyPressed(VK_SHIFT))
+					player.SetSpeed(fspeed / sqrt(2.0f));
+				else if (p_window->keyboard.IsKeyPressed(VK_CONTROL))
+					player.SetSpeed(sspeed / sqrt(2.0f));
+				else
+					player.SetSpeed(uspeed / sqrt(2.0f));
+			}
+			else
+			{
+				if (p_window->keyboard.IsKeyPressed(VK_SHIFT))
+					player.SetSpeed(fspeed);
+				else if (p_window->keyboard.IsKeyPressed(VK_CONTROL))
+					player.SetSpeed(sspeed);
+				else
+					player.SetSpeed(uspeed);
+			}
+			// keyboard input
+			if (p_window->keyboard.IsKeyPressed(VK_LEFT))
+			{
+				player.MoveLeft();
+			}
+			else if (p_window->keyboard.IsKeyPressed(VK_RIGHT))
+			{
+				player.MoveRight();
+			}
+			else
+			{
+				player.DefaultMove();
+			}
+			if (p_window->keyboard.IsKeyPressed(VK_UP))
+			{
+				player.MoveUp();
+			}
+			else if (p_window->keyboard.IsKeyPressed(VK_DOWN))
+			{
+				player.MoveDown();
+			}
+
+			// ball
+			ball.ManageCollision(player);
+			if (!ball.IsInBoundLeft() || !ball.IsInBoundRight())
+			{
+				ball.SetAngle(PI - ball.GetAngle());
+			}
+			if (!ball.IsInBoundTop() || !ball.IsInBoundBottom())
+			{
+				ball.SetAngle(-ball.GetAngle());
+			}
+			ball.Move();
 		}
-	}
-	else
-	{
 		// card
-		card_manager.ManageCollision(ball);
+		card_manager.Draw();
 
 		// player
-		if ((p_window->keyboard.IsKeyPressed(VK_LEFT) || p_window->keyboard.IsKeyPressed(VK_RIGHT)) &&
-			(p_window->keyboard.IsKeyPressed(VK_UP) || p_window->keyboard.IsKeyPressed(VK_DOWN)))
+		player.Draw();
+
+		// player's hitbox
+		if (p_window->keyboard.IsKeyPressed(VK_SHIFT))
 		{
-			if (p_window->keyboard.IsKeyPressed(VK_SHIFT))
-				player.SetSpeed(fspeed / sqrt(2.0f));
-			else if (p_window->keyboard.IsKeyPressed(VK_CONTROL))
-				player.SetSpeed(sspeed / sqrt(2.0f));
-			else
-				player.SetSpeed(uspeed / sqrt(2.0f));
-		}
-		else
-		{
-			if (p_window->keyboard.IsKeyPressed(VK_SHIFT))
-				player.SetSpeed(fspeed);
-			else if (p_window->keyboard.IsKeyPressed(VK_CONTROL))
-				player.SetSpeed(sspeed);
-			else
-				player.SetSpeed(uspeed);
-		}
-		// keyboard input
-		if (p_window->keyboard.IsKeyPressed(VK_LEFT) && player.IsInBoundLeft())
-		{
-			player.MoveLeft();
-		}
-		else if (p_window->keyboard.IsKeyPressed(VK_RIGHT) && player.IsInBoundRight())
-		{
-			player.MoveRight();
-		}
-		else
-		{
-			player.DefaultMove();
-		}
-		if (p_window->keyboard.IsKeyPressed(VK_UP) && player.IsInBoundTop())
-		{
-			player.MoveUp();
-		}
-		else if (p_window->keyboard.IsKeyPressed(VK_DOWN) && player.IsInBoundBottom())
-		{
-			player.MoveDown();
+			p_ddraw->FillEllipse({ player.GetHitbox().GetPos().x, player.GetHitbox().GetPos().y }, player.GetHitbox().GetRadius(), player.GetHitbox().GetRadius());
+			// p_ddraw->DrawRectangle(RectF(player.GetHitbox().GetPosTL().x, player.GetHitbox().GetPosTL().y, player.GetHitbox().GetPosBR().x, player.GetHitbox().GetPosBR().y));
 		}
 
 		// ball
-		if (!ball.IsInBoundLeft() || !ball.IsInBoundRight())
-			rotate_const = -3.0f;
-		if (!ball.IsInBoundTop() || !ball.IsInBoundBottom())
-			rotate_const = 3.0f;
-		ball.ManageCollision(player);
-		if (!ball.IsInBoundLeft() || !ball.IsInBoundRight())
-		{
-			ball.SetAngle(PI - ball.GetAngle());
-		}
-		if (!ball.IsInBoundTop() || !ball.IsInBoundBottom())
-		{
-			ball.SetAngle(-ball.GetAngle());
-		}
-		ball.Move();
-	}
-	// card
-	card_manager.Draw();
+		ball.Draw();
 
-	// player
-	player.Draw();
-
-	// player's hitbox
-	if (p_window->keyboard.IsKeyPressed(VK_SHIFT))
-	{
-		p_ddraw->FillEllipse({ player.GetHitbox().GetPos().x, player.GetHitbox().GetPos().y }, player.GetHitbox().GetRadius(), player.GetHitbox().GetRadius());
-		// p_ddraw->DrawRectangle(D2D1::RectF(player.GetHitbox().GetPosTL().x, player.GetHitbox().GetPosTL().y, player.GetHitbox().GetPosBR().x, player.GetHitbox().GetPosBR().y));
-	}
-
-	// ball
-	ball.Draw();
-
-	// bumper
-	bumper.Draw();
+		// bumper
+		bumper.Draw();
 
 #ifdef _DEBUG
 	// text
 	// p_ddraw->DrawText(std::to_wstring(ball.GetAngle() / PI * 180.0f).c_str(), Utility::GetRectF(100, 100, p_window->GetWidth(), p_window->GetHeight()));
-	// p_ddraw->DrawEllipse(D2D1::Point2F(ball.GetHitbox().GetPos().x, ball.GetHitbox().GetPos().y), ball.GetRadius(), ball.GetRadius());
-	for (auto i = 0; i <= 12; ++i)
-	{
-		Card temp = card_manager.GetCardAt(i);
-		// p_ddraw->DrawText(std::to_wstring(temp.GetRadius()).c_str(), Utility::GetRectF(100, 200, p_window->GetWidth(), p_window->GetHeight()));
-		p_ddraw->DrawHitbox(temp);
-	}
-	card_manager.GetCardAt(1).ManageCollision(player);
-	p_ddraw->DrawHitbox(ball);
-	p_ddraw->DrawHitbox(bumper);
+	// p_ddraw->DrawEllipse(Point2F(ball.GetHitbox().GetPos().x, ball.GetHitbox().GetPos().y), ball.GetRadius(), ball.GetRadius());
+		for (auto i = 0; i <= 12; ++i)
+		{
+			Card temp = card_manager.GetCardAt(i);
+			// p_ddraw->DrawText(std::to_wstring(temp.GetRadius()).c_str(), Utility::GetRectF(100, 200, p_window->GetWidth(), p_window->GetHeight()));
+			p_ddraw->DrawHitbox(temp);
+		}
+		card_manager.GetCardAt(1).ManageCollision(player);
+		p_ddraw->DrawHitbox(ball);
+		p_ddraw->DrawHitbox(bumper);
 #endif // _DEBUG
+	}
+	return 0;
 }

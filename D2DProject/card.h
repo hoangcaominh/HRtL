@@ -10,9 +10,9 @@ public:
 	Card(SpriteSheet sprite, POINTF pos, int level, DWORD flags);
 	Card(const Card&) = default;
 	Card& operator= (const Card&) = default;
-	~Card() = default;
+	~Card() override = default;
 
-	const char* ClassName() const override final;
+	Entity::Type GetType() const override final;
 	void Draw() override;
 
 	bool IsActive() const noexcept;

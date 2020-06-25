@@ -1,14 +1,17 @@
 ﻿#include "pch.h"
 #include "App.h"
 
+using namespace D2D1;
+
 App::App()
 	:
 	p_window(std::make_shared<Window>(800, 600, L"Highly Responsive to LeSanae")),
 	p_ddraw(std::make_unique<DirectDraw>(p_window->GetGfx())),
 	option(0),
+	cooldown(25),
+	maxcooldown(25),
 	ingame(false)
 {
-	p_ddraw->FormatText(L"", nullptr, 32.0f, DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL);
 #ifdef _DEBUG
 	ingame = true;
 	p_game.reset(new Game(p_window));
@@ -40,12 +43,39 @@ void App::Process()
 {
 	if (!ingame)
 	{
+		p_ddraw->FormatText(L"", nullptr, 32.0f, DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL);
 		for (int i = 0; i < OPTION_COUNT; ++i)
 		{
-			(option == i) ? p_ddraw->SetBrushColor(D2D1::ColorF::Enum::Yellow) : p_ddraw->SetBrushColor(D2D1::ColorF::Enum::Gray);
-			p_ddraw->DrawText(OPTIONS[i], D2D1::RectF(5.0f, i * 60.0f, (float)p_window->GetWidth(), (float)p_window->GetHeight()));
+			(option == i) ? p_ddraw->SetBrushColor(ColorF::Enum::Yellow) : p_ddraw->SetBrushColor(ColorF::Enum::Gray);
+			p_ddraw->DrawText(OPTIONS[i], RectF(5.0f, i * 60.0f, (float)p_window->GetWidth(), (float)p_window->GetHeight()));
 		}
 
+		if (!cooldown && (p_window->keyboard.IsKeyPressed(VK_UP) || p_window->keyboard.IsKeyPressed(VK_DOWN)))
+		{
+			if (GetKeyState(VK_UP) < 0)
+			{
+				option = (option == 0) ? OPTION_COUNT - 1 : option - 1;
+			}
+			if (GetKeyState(VK_DOWN) < 0)
+			{
+				option = (option == OPTION_COUNT - 1) ? 0 : option + 1;
+			}
+			cooldown = maxcooldown;
+		}
+		else
+		{
+			cooldown = (cooldown) ? cooldown - 1 : 0;
+		}
+
+		if (p_window->keyboard.IsKeyPressed(VK_UP) || p_window->keyboard.IsKeyPressed(VK_DOWN))
+		{
+			maxcooldown = 5;
+		}
+		else
+		{
+			maxcooldown = 30;
+			cooldown = 0;
+		}
 		if (GetKeyState('Z') < 0)
 		{
 			switch (option)
@@ -61,21 +91,27 @@ void App::Process()
 				break;
 			}
 		}
-		if (GetKeyState(VK_UP) < 0)
+		if (GetKeyState('X') < 0)
 		{
-			option = (option == 0) ? OPTION_COUNT - 1 : option - 1;
+			if (option == OPTION_COUNT - 1)
+			{
+				// PostQuitMessage(0);
+			}
+			else
+			{
+				option = OPTION_COUNT - 1;
+			}
 		}
-		if (GetKeyState(VK_DOWN) < 0)
-		{
-			option = (option == OPTION_COUNT - 1) ? 0 : option + 1;
-		}
+
+		p_ddraw->FormatText(L"", nullptr, 18.0f, DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL);
+		p_ddraw->SetBrushColor(ColorF::Enum::White);
+		p_ddraw->DrawText(L"ver 0.001b", RectF(0, (float)p_window->GetHeight() - 24.0f, (float)p_window->GetWidth(), (float)p_window->GetHeight()));
+		// p_ddraw->DrawText(std::to_wstring(cooldown).c_str(), RectF(0, (float)p_window->GetHeight() - 24.0f, (float)p_window->GetWidth(), (float)p_window->GetHeight()));
 	}
 	else
 	{
-		p_game->Main();
-		if (GetKeyState(VK_ESCAPE) < 0)
+		if (p_game->Main() != 0)
 		{
-			p_game.release();
 			ingame = false;
 		}
 	}

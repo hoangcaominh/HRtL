@@ -2,6 +2,8 @@
 #include "direct_draw.h"
 #include "dxerr.h"
 
+using namespace D2D1;
+
 DirectDraw::DirectDraw(const std::shared_ptr<Graphics>& p_gfx) : p_gfx(p_gfx)
 {
 	GFX_THROW_FAILED(DWriteCreateFactory(
@@ -12,13 +14,13 @@ DirectDraw::DirectDraw(const std::shared_ptr<Graphics>& p_gfx) : p_gfx(p_gfx)
 
 	FormatText(L"Arial", nullptr, 32.0f, DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL);
 
-	CreateBrush(D2D1::ColorF::White);
+	CreateBrush(ColorF::White);
 }
 
-void DirectDraw::CreateBrush(const D2D1::ColorF::Enum& color, FLOAT a)
+void DirectDraw::CreateBrush(const ColorF::Enum& color, FLOAT a)
 {
 	GFX_THROW_FAILED(p_gfx->GetRenderTarget()->CreateSolidColorBrush(
-		D2D1::ColorF(color, a),
+		ColorF(color, a),
 		&p_brush
 	));
 }
@@ -45,9 +47,9 @@ void DirectDraw::FormatText(
 	));
 }
 
-void DirectDraw::SetBrushColor(const D2D1::ColorF::Enum&& color, FLOAT a)
+void DirectDraw::SetBrushColor(const ColorF::Enum&& color, FLOAT a)
 {
-	p_brush->SetColor(D2D1::ColorF(color, a));
+	p_brush->SetColor(ColorF(color, a));
 }
 
 void DirectDraw::DrawText(const wchar_t* text, const D2D1_RECT_F& rectf)
@@ -63,12 +65,12 @@ void DirectDraw::DrawText(const wchar_t* text, const D2D1_RECT_F& rectf)
 
 void DirectDraw::DrawLine(POINTF A, POINTF B, float stroke_width)
 {
-	p_gfx->GetRenderTarget()->DrawLine(D2D1::Point2F(A.x, A.y), D2D1::Point2F(B.x, B.y), p_brush.Get(), stroke_width, nullptr);
+	p_gfx->GetRenderTarget()->DrawLine(Point2F(A.x, A.y), Point2F(B.x, B.y), p_brush.Get(), stroke_width, nullptr);
 }
 
 void DirectDraw::DrawEllipse(POINTF center, float x_radius, float y_radius, float stroke_width)
 {
-	p_gfx->GetRenderTarget()->DrawEllipse(D2D1::Ellipse(D2D1::Point2F(center.x, center.y), x_radius, y_radius), p_brush.Get(), stroke_width, nullptr);
+	p_gfx->GetRenderTarget()->DrawEllipse(Ellipse(Point2F(center.x, center.y), x_radius, y_radius), p_brush.Get(), stroke_width, nullptr);
 }
 
 void DirectDraw::DrawRectangle(D2D1_RECT_F rect, float stroke_width)
@@ -78,7 +80,7 @@ void DirectDraw::DrawRectangle(D2D1_RECT_F rect, float stroke_width)
 
 void DirectDraw::FillEllipse(POINTF center, float x_radius, float y_radius)
 {
-	p_gfx->GetRenderTarget()->FillEllipse(D2D1::Ellipse(D2D1::Point2F(center.x, center.y), x_radius, y_radius), p_brush.Get());
+	p_gfx->GetRenderTarget()->FillEllipse(Ellipse(Point2F(center.x, center.y), x_radius, y_radius), p_brush.Get());
 }
 
 void DirectDraw::DrawHitbox(Entity& entity)
@@ -89,7 +91,7 @@ void DirectDraw::DrawHitbox(Entity& entity)
 		DrawEllipse({ entity.GetHitbox().GetPos().x, entity.GetHitbox().GetPos().y }, entity.GetHitbox().GetRadius(), entity.GetHitbox().GetRadius());
 		break;
 	case Entity::Hitbox::Type::RECTANGLE:
-		DrawRectangle(D2D1::RectF(entity.GetHitbox().GetPosTL().x, entity.GetHitbox().GetPosTL().y, entity.GetHitbox().GetPosBR().x, entity.GetHitbox().GetPosBR().y));
+		DrawRectangle(RectF(entity.GetHitbox().GetPosTL().x, entity.GetHitbox().GetPosTL().y, entity.GetHitbox().GetPosBR().x, entity.GetHitbox().GetPosBR().y));
 		break;
 	default:
 		break;
