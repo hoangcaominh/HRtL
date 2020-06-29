@@ -19,12 +19,16 @@ Game::Game(const std::shared_ptr<Window>& p_window)
 	p_ddraw->SetBrushColor(ColorF::Lime);
 	p_ddraw->FormatText(L"", nullptr, 32.0f, DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL);
 	card_manager.SetStage(STAGES[stage].c_str());
+
+#ifdef  _DEBUG
+	ball.SetSpeed(0.0f);
+#endif //  _DEBUG
 }
 
 int Game::Main()
 {
 	// Force quit
-	if (GetKeyState(VK_ESCAPE) < 0)
+	if (p_window->keyboard.IsKeyPressed(VK_ESCAPE))
 	{
 		return -1;
 	}
@@ -89,37 +93,88 @@ int Game::Main()
 					player.SetSpeed(uspeed);
 			}
 			// keyboard input
+			bool collided = Entity::IsCollided(player, bumper);
+			player.ManageCollision(bumper);
 			if (p_window->keyboard.IsKeyPressed(VK_LEFT))
 			{
-				player.MoveLeft();
+				if (!(collided && Utility::IsInbetweenEqual(0.0f, player.GetHitbox().GetPos().x - bumper.GetHitbox().GetPosBR().x, player.GetHitbox().GetRadius())))
+				{
+					player.MoveLeft();
+				}
+				if (collided)
+				{
+					if (player.GetHitbox().GetPos().y < bumper.GetHitbox().GetPosTL().y)
+					{
+						player.MoveUp();
+					}
+					else if (player.GetHitbox().GetPos().y > bumper.GetHitbox().GetPosBR().y)
+					{
+						player.MoveDown();
+					}
+				}
+
 			}
 			else if (p_window->keyboard.IsKeyPressed(VK_RIGHT))
 			{
-				player.MoveRight();
+				if (!(collided && Utility::IsInbetweenEqual(0.0f, bumper.GetHitbox().GetPosTL().x - player.GetHitbox().GetPos().x, player.GetHitbox().GetRadius())))
+				{
+					player.MoveRight();
+				}
+				if (collided)
+				{
+					if (player.GetHitbox().GetPos().y < bumper.GetHitbox().GetPosTL().y)
+					{
+						player.MoveUp();
+					}
+					else if (player.GetHitbox().GetPos().y > bumper.GetHitbox().GetPosBR().y)
+					{
+						player.MoveDown();
+					}
+				}
 			}
 			else
 			{
-				player.DefaultMove();
+				player.Move();
 			}
 			if (p_window->keyboard.IsKeyPressed(VK_UP))
 			{
-				player.MoveUp();
+				if (!(collided && Utility::IsInbetweenEqual(0.0f, player.GetHitbox().GetPos().y - bumper.GetHitbox().GetPosBR().y, player.GetHitbox().GetRadius())))
+				{
+					player.MoveUp();
+				}
+				if (collided)
+				{
+					if (player.GetHitbox().GetPos().x < bumper.GetHitbox().GetPosTL().x)
+					{
+						player.MoveLeft();
+					}
+					else if (player.GetHitbox().GetPos().x > bumper.GetHitbox().GetPosBR().x)
+					{
+						player.MoveRight();
+					}
+				}
 			}
 			else if (p_window->keyboard.IsKeyPressed(VK_DOWN))
 			{
-				player.MoveDown();
+				if (!(collided && Utility::IsInbetweenEqual(0.0f, bumper.GetHitbox().GetPosTL().y - player.GetHitbox().GetPos().y, player.GetHitbox().GetRadius())))
+				{
+					player.MoveDown();
+				}
+				if (collided)
+				{
+					if (player.GetHitbox().GetPos().x < bumper.GetHitbox().GetPosTL().x)
+					{
+						player.MoveLeft();
+					}
+					else if (player.GetHitbox().GetPos().x > bumper.GetHitbox().GetPosBR().x)
+					{
+						player.MoveRight();
+					}
+				}
 			}
 
 			// ball
 			ball.ManageCollision(player);
-			if (!ball.IsInBoundLeft() || !ball.IsInBoundRight())
-			{
-				ball.SetAngle(PI - ball.GetAngle());
-			}
-			if (!ball.IsInBoundTop() || !ball.IsInBoundBottom())
-			{
-				ball.SetAngle(-ball.GetAngle());
-			}
 			ball.Move();
 		}
 		// card

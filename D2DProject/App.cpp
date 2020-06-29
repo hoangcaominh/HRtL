@@ -50,25 +50,24 @@ void App::Process()
 			p_ddraw->DrawText(OPTIONS[i], RectF(5.0f, i * 60.0f, (float)p_window->GetWidth(), (float)p_window->GetHeight()));
 		}
 
-		if (!cooldown && (p_window->keyboard.IsKeyPressed(VK_UP) || p_window->keyboard.IsKeyPressed(VK_DOWN)))
+		if (bool up = p_window->keyboard.IsKeyPressed(VK_UP), down = p_window->keyboard.IsKeyPressed(VK_DOWN); up || down)
 		{
-			if (GetKeyState(VK_UP) < 0)
+			if (cooldown == 0)
 			{
-				option = (option == 0) ? OPTION_COUNT - 1 : option - 1;
+				if (up)
+				{
+					option = (option == 0) ? OPTION_COUNT - 1 : option - 1;
+				}
+				if (down)
+				{
+					option = (option == OPTION_COUNT - 1) ? 0 : option + 1;
+				}
+				cooldown = maxcooldown;
 			}
-			if (GetKeyState(VK_DOWN) < 0)
+			else
 			{
-				option = (option == OPTION_COUNT - 1) ? 0 : option + 1;
+				cooldown = (cooldown) ? cooldown - 1 : 0;
 			}
-			cooldown = maxcooldown;
-		}
-		else
-		{
-			cooldown = (cooldown) ? cooldown - 1 : 0;
-		}
-
-		if (p_window->keyboard.IsKeyPressed(VK_UP) || p_window->keyboard.IsKeyPressed(VK_DOWN))
-		{
 			maxcooldown = 5;
 		}
 		else
@@ -76,7 +75,7 @@ void App::Process()
 			maxcooldown = 30;
 			cooldown = 0;
 		}
-		if (GetKeyState('Z') < 0)
+		if (p_window->keyboard.IsKeyPressed('Z'))
 		{
 			switch (option)
 			{
@@ -91,7 +90,7 @@ void App::Process()
 				break;
 			}
 		}
-		if (GetKeyState('X') < 0)
+		if (p_window->keyboard.IsKeyPressed('X'))
 		{
 			if (option == OPTION_COUNT - 1)
 			{

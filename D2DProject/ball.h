@@ -3,7 +3,7 @@
 #include "mob.h"
 
 // Ball class like the one in HRtP
-class Ball : public Mob
+class Ball final : public Mob
 {
 public:
 	Ball(SpriteSheet sprite, DWORD flags);
@@ -11,12 +11,12 @@ public:
 	Ball& operator= (const Ball&) = delete;
 	~Ball() override = default;
 
-	Entity::Type GetType() const override final;
+	Entity::Type GetType() const override;
 	void Draw() override;
 
-	void ManageCollision(Entity& entity) override final;
+	void ManageCollision(Entity& entity) override;
 
-	void Move();
+	void Move() override;
 private:
 	float sprite_angle, rotate_angle;
 	static constexpr float rotate_const = 3.0f;

@@ -21,7 +21,6 @@ public:
 	int Main();
 private:
 	std::shared_ptr<Window> p_window;
-
 	int frame = 0;
 	// player
 	Player player;

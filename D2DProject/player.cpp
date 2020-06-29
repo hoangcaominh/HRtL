@@ -30,14 +30,44 @@ void Player::Draw()
 
 void Player::ManageCollision(Entity& entity)
 {
+	if (entity.GetType() == Entity::Type::BUMPER)
+	{
+		bool collided = Entity::IsCollided(*this, entity);
+	}
 }
 
-void Player::DefaultMove()
+void Player::Move()
 {
 	src = FrameSelect(0, 0);
+	/*
+	move_left = IsInBoundLeft();
+	move_right = IsInBoundRight();
+	move_up = IsInBoundTop();
+	move_down = IsInBoundBottom();
+	*/
 }
 
 void Player::MoveLeft()
+{
+	OnMoveLeft();
+}
+
+void Player::MoveRight()
+{
+	OnMoveRight();
+}
+
+void Player::MoveUp()
+{
+	OnMoveUp();
+}
+
+void Player::MoveDown()
+{
+	OnMoveDown();
+}
+
+void Player::OnMoveLeft()
 {
 	src = FrameSelect(4, 1);
 	if (IsInBoundLeft())
@@ -46,7 +76,7 @@ void Player::MoveLeft()
 	}
 }
 
-void Player::MoveRight()
+void Player::OnMoveRight()
 {
 	src = FrameSelect(4, 2);
 	if (IsInBoundRight())
@@ -55,7 +85,7 @@ void Player::MoveRight()
 	}
 }
 
-void Player::MoveUp()
+void Player::OnMoveUp()
 {
 	if (IsInBoundTop())
 	{
@@ -63,7 +93,7 @@ void Player::MoveUp()
 	}
 }
 
-void Player::MoveDown()
+void Player::OnMoveDown()
 {
 	if (IsInBoundBottom())
 	{

@@ -2,7 +2,7 @@
 
 #include "entity.h"
 
-class Card : public Entity
+class Card final : public Entity
 {
 public:
 	Card(SpriteSheet sprite, DWORD flags);
@@ -12,13 +12,13 @@ public:
 	Card& operator= (const Card&) = default;
 	~Card() override = default;
 
-	Entity::Type GetType() const override final;
+	Entity::Type GetType() const override;
 	void Draw() override;
 
 	bool IsActive() const noexcept;
 	void Activate() noexcept;
 	void Deactivate() noexcept;
-	void ManageCollision(Entity& entity) noexcept override final;
+	void ManageCollision(Entity& entity) noexcept override;
 	/// <summary>
 	/// Get the level of the card
 	/// </summary>

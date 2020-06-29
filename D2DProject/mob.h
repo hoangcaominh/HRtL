@@ -55,7 +55,15 @@ public:
 	/// Check if the mob is in the boundary
 	/// </summary>
 	bool IsInBound() const noexcept;
+	/// <summary>
+	/// Functions for collision between 2 entites
+	/// </summary>
+	/// <param name="entity">The entity to check collision with</param>
 	virtual void ManageCollision(Entity& entity) override = 0;
+	/// <summary>
+	/// Mob movement
+	/// </summary>
+	virtual void Move() = 0;
 protected:
 	float speed = 0.0f, angle = 0.0f;
 	RECT bound = {}; // Tthe region where the mob can stay active

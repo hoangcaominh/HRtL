@@ -92,6 +92,15 @@ void Ball::ManageCollision(Entity& entity)
 
 void Ball::Move()
 {
+	if (!IsInBoundLeft() || !IsInBoundRight())
+	{
+		angle = PI - angle;
+	}
+	if (!IsInBoundTop() || !IsInBoundBottom())
+	{
+		angle = -angle;
+	}
+
 	pos.x += speed * cos(angle);
 	pos.y -= speed * sin(angle);
 }

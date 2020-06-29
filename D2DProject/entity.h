@@ -173,7 +173,7 @@ public:
 	/// <summary>
 	/// Get the hitbox of the entity
 	/// </summary>
-	Hitbox GetHitbox() const noexcept;
+	Hitbox& GetHitbox() noexcept;
 	/// <summary>
 	/// Get the distance between 2 entities based on hitboxes
 	/// </summary>

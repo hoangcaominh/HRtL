@@ -216,7 +216,7 @@ int Entity::GetHeight() const noexcept
     return (int)(height * scale);
 }
 
-Entity::Hitbox Entity::GetHitbox() const noexcept
+Entity::Hitbox& Entity::GetHitbox() noexcept
 {
     return hitbox;
 }
