@@ -106,6 +106,7 @@ void App::Process()
 		p_ddraw->SetBrushColor(ColorF::Enum::White);
 		p_ddraw->DrawText(L"ver 0.001b", RectF(0, (float)p_window->GetHeight() - 24.0f, (float)p_window->GetWidth(), (float)p_window->GetHeight()));
 		// p_ddraw->DrawText(std::to_wstring(cooldown).c_str(), RectF(0, (float)p_window->GetHeight() - 24.0f, (float)p_window->GetWidth(), (float)p_window->GetHeight()));
+		// p_ddraw->DrawText(std::to_wstring(Utility::RNG::RNG()).c_str(), RectF(0, (float)p_window->GetHeight() - 24.0f, (float)p_window->GetWidth(), (float)p_window->GetHeight()));
 	}
 	else
 	{

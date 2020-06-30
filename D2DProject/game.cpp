@@ -13,6 +13,7 @@ Game::Game(const std::shared_ptr<Window>& p_window)
 	card_manager(CardManager(Card(SpriteSheet(L"data/image/lesanae.png", p_window->GetGfx(), 600, 600), 0))),
 	bumper(SpriteSheet(L"data/image/bumper.png", p_window->GetGfx()), Bumper::Type::VERTICAL, 200, 0)
 {
+	Utility::RNG::Init();
 	player.SetBound(RECT{ -1, -1, p_window->GetWidth(), p_window->GetHeight() });
 	ball.SetBound(RECT{ -1, -1, p_window->GetWidth(), p_window->GetHeight() });
 	ball.SetAngle(Utility::AngleToRad(45.0f));

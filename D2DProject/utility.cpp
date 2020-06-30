@@ -17,3 +17,48 @@ float Utility::AngleToRad(float angle) noexcept
 {
 	return angle * PI / 180;
 }
+
+// RNG definition
+unsigned int Utility::RNG::seed;
+std::mt19937 Utility::RNG::generator;
+
+const std::uniform_int_distribution<int> Utility::RNG::RNG_dist(INT32_MIN, INT32_MAX);
+const std::uniform_real_distribution<float> Utility::RNG::RNGF_dist(0.0f, 1.0f);
+const std::uniform_real_distribution<float> Utility::RNG::RandDeg_dist(-180.0f, 180.0f);
+const std::uniform_real_distribution<float> Utility::RNG::RandRad_dist(-PI, PI);
+
+void Utility::RNG::Init()
+{
+	seed = static_cast<unsigned int>(std::chrono::high_resolution_clock::now().time_since_epoch().count());
+	generator = std::mt19937(seed);
+}
+
+int Utility::RNG::RNGI()
+{
+	return RNG_dist(generator);
+}
+
+float Utility::RNG::RNGF()
+{
+	return RNGF_dist(generator);
+}
+
+float Utility::RNG::RandDeg()
+{
+	return RandDeg_dist(generator);
+}
+
+float Utility::RNG::RandRad()
+{
+	return RandRad_dist(generator);
+}
+
+int Utility::RNG::Rand(int& min, int& max)
+{
+	return int(RNGF() * (max - min)) + min;
+}
+
+float Utility::RNG::RandF(float& min, float& max)
+{
+	return RNGF() * (max - min) + min;
+}
