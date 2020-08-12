@@ -2,6 +2,7 @@
 
 #include "window.h"
 #include "game.h"
+#include <ctime>
 
 #define OPTION_COUNT 2
 
@@ -13,6 +14,11 @@ public:
 	// main loop
 	int Main();
 private:
+	// info printing
+	void info_print_config();
+	// fps
+	static double clock_to_ms(clock_t ticks);
+
 	void Process();
 	std::shared_ptr<Window> p_window;
 

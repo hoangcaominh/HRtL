@@ -22,16 +22,12 @@ void Mob::SetSpeed(float speed) noexcept
 
 float Mob::GetAngle() const noexcept
 {
-    return angle;
+    return Utility::FormatRad(angle);
 }
 
 void Mob::SetAngle(float angle) noexcept
 {
-    if (angle >= PI)
-        angle -= 2 * PI;
-    else if (angle <= -PI)
-        angle += 2 * PI;
-    this->angle = angle;
+    this->angle = Utility::FormatRad(angle);
 }
 
 RECT Mob::GetBound() const noexcept

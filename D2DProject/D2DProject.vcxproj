@@ -88,6 +88,7 @@
     <OutDir>$(SolutionDir)bin\$(Platform)\$(Configuration)\</OutDir>
     <IntDir>$(SolutionDir)obj\$(Platform)\$(Configuration)\</IntDir>
     <CopyLocalDeploymentContent>true</CopyLocalDeploymentContent>
+    <TargetName>HRtL</TargetName>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
     <LinkIncremental>false</LinkIncremental>
@@ -180,6 +181,7 @@
     <ClInclude Include="audio.h" />
     <ClInclude Include="ball.h" />
     <ClInclude Include="bumper.h" />
+    <ClInclude Include="bumper_manager.h" />
     <ClInclude Include="card.h" />
     <ClInclude Include="card_manager.h" />
     <ClInclude Include="direct_draw.h" />
@@ -187,7 +189,6 @@
     <ClInclude Include="entity.h" />
     <ClInclude Include="exception.h" />
     <ClInclude Include="game.h" />
-    <ClInclude Include="gamedef.h" />
     <ClInclude Include="mob.h" />
     <ClInclude Include="framework.h" />
     <ClInclude Include="graphics.h" />
@@ -207,6 +208,7 @@
     <ClCompile Include="audio.cpp" />
     <ClCompile Include="ball.cpp" />
     <ClCompile Include="bumper.cpp" />
+    <ClCompile Include="bumper_manager.cpp" />
     <ClCompile Include="card.cpp" />
     <ClCompile Include="card_manager.cpp" />
     <ClCompile Include="dircet_draw.cpp" />

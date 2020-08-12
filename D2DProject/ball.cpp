@@ -47,9 +47,9 @@ void Ball::ManageCollision(Entity& entity)
 			throw std::runtime_error("Player is fucking dead!");
 		}
 
-		angle = acos((GetHitbox().GetPos().x - entity.GetHitbox().GetPos().x) / GetDistance(entity));
+		SetAngle(acos((GetHitbox().GetPos().x - entity.GetHitbox().GetPos().x) / GetDistance(entity)));
 		if (entity.GetHitbox().GetPos().y < GetHitbox().GetPos().y)
-			angle = -angle;
+			SetAngle(-angle);
 	}
 
 	if (!IsInBoundLeft())
@@ -94,13 +94,23 @@ void Ball::Move()
 {
 	if (!IsInBoundLeft() || !IsInBoundRight())
 	{
-		angle = PI - angle;
+		BounceVertical();
 	}
 	if (!IsInBoundTop() || !IsInBoundBottom())
 	{
-		angle = -angle;
+		BounceHorizontal();
 	}
 
 	pos.x += speed * cos(angle);
 	pos.y -= speed * sin(angle);
+}
+
+void Ball::BounceVertical()
+{
+	SetAngle(PI - angle);
+}
+
+void Ball::BounceHorizontal()
+{
+	SetAngle(-angle);
 }

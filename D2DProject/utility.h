@@ -11,10 +11,12 @@ namespace Utility
 {
 	D2D1_RECT_F GetRectF(float x, float y, float width, float height) noexcept;
 	D2D1_RECT_F GetRectF(int x, int y, int width, int height) noexcept;
-	float AngleToRad(float angle) noexcept;
+	float DegToRad(float angle) noexcept;
+	float FormatRad(float angle) noexcept;
+	float FormatDeg(float angle) noexcept;
 
 	template<typename T>
-	bool IsInbetweenEqual(const T& left, const T& val, const T& right)
+	bool IsInRangeEqual(const T& left, const T& val, const T& right)
 	{
 		return left <= val && val <= right;
 	}

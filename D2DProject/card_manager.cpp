@@ -5,7 +5,6 @@ CardManager::CardManager(Card card)
 	:
 	protocard(card),
 	card_set(std::vector<Card>()),
-	pos({ 0.0f, 0.0f }),
 	all_clear(true)
 {
 }
@@ -44,29 +43,4 @@ void CardManager::Reset() noexcept
 		card_set[i].Activate();
 	}
 	all_clear = false;
-}
-
-void CardManager::SetStage(const wchar_t* filename)
-{
-	card_set.clear();
-
-	std::ifstream file(filename);
-	if (!file)
-	{
-		throw std::runtime_error("Stage not found");
-	}
-
-	file >> pos.x >> pos.y;
-
-	int size = 0, x, y, level;
-	file >> size;
-	all_clear = size == 0;
-	while (size--)
-	{
-		file >> x >> y >> level;
-		protocard.SetCorner({ pos.x + x * protocard.GetWidth(), pos.y + y * protocard.GetHeight() });
-		protocard.SetLevelMax(level);
-		protocard.Activate();
-		card_set.push_back(protocard);
-	}
 }

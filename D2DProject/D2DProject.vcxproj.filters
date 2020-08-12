@@ -87,9 +87,6 @@
     <ClInclude Include="card_manager.h">
       <Filter>Game</Filter>
     </ClInclude>
-    <ClInclude Include="gamedef.h">
-      <Filter>Game</Filter>
-    </ClInclude>
     <ClInclude Include="audio.h">
       <Filter>Hardware</Filter>
     </ClInclude>
@@ -101,6 +98,9 @@
     </ClInclude>
     <ClInclude Include="utility.h">
       <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="bumper_manager.h">
+      <Filter>Game</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
@@ -166,6 +166,9 @@
     </ClCompile>
     <ClCompile Include="utility.cpp">
       <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="bumper_manager.cpp">
+      <Filter>Game</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

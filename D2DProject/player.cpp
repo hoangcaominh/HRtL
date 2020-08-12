@@ -28,75 +28,121 @@ void Player::Draw()
 	++frame;
 }
 
+void Player::DefaultDraw()
+{
+	src = FrameSelect(0, 0);
+}
+
 void Player::ManageCollision(Entity& entity)
 {
-	if (entity.GetType() == Entity::Type::BUMPER)
-	{
-		bool collided = Entity::IsCollided(*this, entity);
-	}
+
 }
 
 void Player::Move()
 {
-	src = FrameSelect(0, 0);
-	/*
-	move_left = IsInBoundLeft();
-	move_right = IsInBoundRight();
-	move_up = IsInBoundTop();
-	move_down = IsInBoundBottom();
-	*/
+	MoveLeft();
+	MoveRight();
+	MoveUp();
+	MoveDown();
 }
 
 void Player::MoveLeft()
 {
-	OnMoveLeft();
-}
-
-void Player::MoveRight()
-{
-	OnMoveRight();
-}
-
-void Player::MoveUp()
-{
-	OnMoveUp();
-}
-
-void Player::MoveDown()
-{
-	OnMoveDown();
-}
-
-void Player::OnMoveLeft()
-{
-	src = FrameSelect(4, 1);
-	if (IsInBoundLeft())
+	if (is_mleft && IsInBoundLeft())
 	{
 		pos.x -= speed;
 	}
 }
 
-void Player::OnMoveRight()
+void Player::MoveRight()
 {
-	src = FrameSelect(4, 2);
-	if (IsInBoundRight())
+	if (is_mright && IsInBoundRight())
 	{
 		pos.x += speed;
 	}
 }
 
-void Player::OnMoveUp()
+void Player::MoveUp()
 {
-	if (IsInBoundTop())
+	if (is_mup && IsInBoundTop())
 	{
 		pos.y -= speed;
 	}
 }
 
-void Player::OnMoveDown()
+void Player::MoveDown()
 {
-	if (IsInBoundBottom())
+	if (is_mdown && IsInBoundBottom())
 	{
 		pos.y += speed;
 	}
+}
+
+void Player::OnMoveLeft(bool signal)
+{
+	is_mleft = signal;
+	if (signal)
+		src = FrameSelect(4, 1);
+}
+
+void Player::OnMoveRight(bool signal)
+{
+	is_mright = signal;
+	if (signal)
+		src = FrameSelect(4, 2);
+}
+
+void Player::OnMoveUp(bool signal)
+{
+	is_mup = signal;
+}
+
+void Player::OnMoveDown(bool signal)
+{
+	is_mdown = signal;
+}
+
+bool Player::GetMLeft() const
+{
+	return is_mleft;
+}
+
+bool Player::GetMRight() const
+{
+	return is_mright;
+}
+
+bool Player::GetMUp() const
+{
+	return is_mup;
+}
+
+bool Player::GetMDown() const
+{
+	return is_mdown;
+}
+
+void Player::SetMLeft(bool signal)
+{
+	is_mleft = signal;
+}
+
+void Player::SetMRight(bool signal)
+{
+	is_mright = signal;
+}
+
+void Player::SetMUp(bool signal)
+{
+	is_mup = signal;
+}
+
+void Player::SetMDown(bool signal)
+{
+	is_mdown = signal;
+}
+
+bool Player::IsMoving()
+{
+	return is_mleft || is_mright || is_mup || is_mdown;
 }

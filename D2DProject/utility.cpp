@@ -13,9 +13,29 @@ D2D1_RECT_F Utility::GetRectF(int x, int y, int width, int height) noexcept
 	return RectF((float)x, (float)y, (float)(x + width - 1), (float)(y + height - 1));
 }
 
-float Utility::AngleToRad(float angle) noexcept
+float Utility::DegToRad(float angle) noexcept
 {
 	return angle * PI / 180;
+}
+
+float Utility::FormatRad(float angle) noexcept
+{
+	if (angle > PI)
+		return angle - PI * 2;
+	else if (angle < -PI)
+		return angle + PI * 2;
+	else
+		return angle;
+}
+
+float Utility::FormatDeg(float angle) noexcept
+{
+	if (angle >= 360.0f)
+		return angle - 360.0f;
+	else if (angle < 0)
+		return angle + 360.0f;
+	else
+		return angle;
 }
 
 // RNG definition

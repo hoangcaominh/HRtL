@@ -39,6 +39,17 @@ int App::Main()
 	}
 }
 
+void App::info_print_config()
+{
+	p_ddraw->FormatText(L"", nullptr, 18.0f, DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL);
+	p_ddraw->SetBrushColor(ColorF::Enum::White);
+}
+
+double App::clock_to_ms(clock_t ticks)
+{
+	return (ticks / (double)CLOCKS_PER_SEC) * 1000.0;
+}
+
 void App::Process()
 {
 	if (!ingame)
@@ -102,9 +113,8 @@ void App::Process()
 			}
 		}
 
-		p_ddraw->FormatText(L"", nullptr, 18.0f, DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL);
-		p_ddraw->SetBrushColor(ColorF::Enum::White);
-		p_ddraw->DrawText(L"ver 0.001b", RectF(0, (float)p_window->GetHeight() - 24.0f, (float)p_window->GetWidth(), (float)p_window->GetHeight()));
+		info_print_config();
+		p_ddraw->DrawText(L"ver 0.002a", RectF(0, (float)p_window->GetHeight() - 24.0f, (float)p_window->GetWidth(), (float)p_window->GetHeight()));
 		// p_ddraw->DrawText(std::to_wstring(cooldown).c_str(), RectF(0, (float)p_window->GetHeight() - 24.0f, (float)p_window->GetWidth(), (float)p_window->GetHeight()));
 		// p_ddraw->DrawText(std::to_wstring(Utility::RNG::RNG()).c_str(), RectF(0, (float)p_window->GetHeight() - 24.0f, (float)p_window->GetWidth(), (float)p_window->GetHeight()));
 	}

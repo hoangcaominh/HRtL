@@ -7,19 +7,35 @@ class Bumper : public Entity
 public:
 	enum class Type
 	{
+		CIRCULAR,
 		VERTICAL,
 		HORIZONTAL
 	};
 
-	// Bumper(SpriteSheet sprite, DWORD flags);
+	// Create a CIRCULAR type bumper
+	Bumper(SpriteSheet sprite, DWORD flags);
+	// Create a LINE type bumper
 	Bumper(SpriteSheet sprite, Type type, int length, DWORD flags);
-	Bumper(const Bumper&) = delete;
-	Bumper& operator= (const Bumper&) = delete;
+	Bumper(const Bumper&) = default;
+	Bumper& operator= (const Bumper&) = default;
 	~Bumper() override = default;
 
 	virtual Entity::Type GetType() const override;
 	void Draw() override;
 	void ManageCollision(Entity& entity) override;
+
+	/// <summary>
+	/// Get the length of the bumper
+	/// </summary>
+	int GetLength() const;
+	/// <summary>
+	/// Set the length of the bumper
+	/// </summary>
+	void SetLength(int length);
+	/// <summary>
+	/// Get bumper type
+	/// </summary>
+	Type GetBumperType() const;
 private:
 	Type type;
 	int length;

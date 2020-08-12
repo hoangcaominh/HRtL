@@ -13,6 +13,7 @@ public:
 
 	Entity::Type GetType() const override;
 	void Draw() override;
+	void DefaultDraw();
 
 	void ManageCollision(Entity& entity) override;
 	void Move() override;
@@ -21,12 +22,21 @@ public:
 	void MoveRight();
 	void MoveUp();
 	void MoveDown();
-private:
-	void OnMoveLeft();
-	void OnMoveRight();
-	void OnMoveUp();
-	void OnMoveDown();
 
+	void OnMoveLeft(bool signal);
+	void OnMoveRight(bool signal);
+	void OnMoveUp(bool signal);
+	void OnMoveDown(bool signal);
+	bool GetMLeft() const;
+	bool GetMRight() const;
+	bool GetMUp() const;
+	bool GetMDown() const;
+	void SetMLeft(bool signal);
+	void SetMRight(bool signal);
+	void SetMUp(bool signal);
+	void SetMDown(bool signal);
+	bool IsMoving();
+private:
 	int frame;
-	bool move_left = true, move_right = true, move_up = true, move_down = true;
+	bool is_mleft = false, is_mright = false, is_mup = false, is_mdown = false;
 };
