@@ -19,6 +19,7 @@ public:
 	void Move() override;
 	void BounceVertical();
 	void BounceHorizontal();
+	void BounceCircle(Entity& entity);
 private:
 	float sprite_angle, rotate_angle;
 	static constexpr float rotate_const = 3.0f;

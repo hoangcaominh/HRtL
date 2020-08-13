@@ -28,7 +28,6 @@ private:
 	std::vector<std::wstring> STAGES;
 	// player
 	Player player;
-	const float uspeed = 4.0f, fspeed = 2.0f, sspeed = 6.0f;
 	// ball
 	Ball ball;
 	// card manager
@@ -36,6 +35,7 @@ private:
 	int cooldown = 240, stage = 0;
 	// bumper manager
 	BumperManager bumper_manager;
+
 	// text
 	std::unique_ptr<DirectDraw> p_ddraw;
 };

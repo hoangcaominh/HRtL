@@ -1,5 +1,7 @@
 #include "pch.h"
 #include "ball.h"
+#include "bumper.h"
+#include "utility.h"
 
 Ball::Ball(SpriteSheet sprite, DWORD flags)
 	:
@@ -40,16 +42,35 @@ void Ball::Draw()
 
 void Ball::ManageCollision(Entity& entity)
 {
-	if (entity.GetType() == Entity::Type::PLAYER && IsCollided(*this, entity))
+	if (IsCollided(*this, entity))
 	{
-		if (flags & ENTITY_LETHAL)
+		Entity::Type type = entity.GetType();
+		if (type == Entity::Type::PLAYER)
 		{
-			throw std::runtime_error("Player is fucking dead!");
+			if (flags & ENTITY_LETHAL)
+			{
+				throw std::runtime_error("Player is fucking dead!");
+			}
+			BounceCircle(entity);
 		}
-
-		SetAngle(acos((GetHitbox().GetPos().x - entity.GetHitbox().GetPos().x) / GetDistance(entity)));
-		if (entity.GetHitbox().GetPos().y < GetHitbox().GetPos().y)
-			SetAngle(-angle);
+		if (type == Entity::Type::BUMPER)
+		{
+			Bumper* bumper = static_cast<Bumper*>(&entity);
+			if (bumper->GetBumperType() == Bumper::Type::CIRCULAR)
+			{
+				BounceCircle(entity);
+			}
+			else
+			{
+				// fuck you physics
+				if (Utility::IsInRangeEqual(0.0f, GetHitbox().GetPos().x - bumper->GetHitbox().GetPosBR().x, GetHitbox().GetRadius()) ||
+					Utility::IsInRangeEqual(0.0f, bumper->GetHitbox().GetPosTL().x - GetHitbox().GetPos().x, GetHitbox().GetRadius()))
+					BounceVertical();
+				if (Utility::IsInRangeEqual(0.0f, GetHitbox().GetPos().y - bumper->GetHitbox().GetPosBR().y, GetHitbox().GetRadius()) ||
+					Utility::IsInRangeEqual(0.0f, bumper->GetHitbox().GetPosTL().y - GetHitbox().GetPos().y, GetHitbox().GetRadius()))
+					BounceHorizontal();
+			}
+		}
 	}
 
 	if (!IsInBoundLeft())
@@ -113,4 +134,11 @@ void Ball::BounceVertical()
 void Ball::BounceHorizontal()
 {
 	SetAngle(-angle);
+}
+
+void Ball::BounceCircle(Entity& entity)
+{
+	SetAngle(acos((GetHitbox().GetPos().x - entity.GetHitbox().GetPos().x) / GetDistance(entity)));
+	if (entity.GetHitbox().GetPos().y < GetHitbox().GetPos().y)
+		SetAngle(-angle);
 }

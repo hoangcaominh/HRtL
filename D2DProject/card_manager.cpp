@@ -11,7 +11,7 @@ CardManager::CardManager(Card card)
 
 void CardManager::Draw()
 {
-	for (size_t i = 0; i < card_set.size(); i++)
+	for (size_t i = 0; i < card_set.size(); ++i)
 	{
 		card_set[i].Draw();
 	}
@@ -20,7 +20,7 @@ void CardManager::Draw()
 void CardManager::ManageCollision(Entity& entity)
 {
 	bool temp = true;
-	for (size_t i = 0; i < card_set.size(); i++)
+	for (size_t i = 0; i < card_set.size(); ++i)
 	{
 		if (card_set[i].IsActive())
 		{
@@ -38,7 +38,7 @@ bool CardManager::AllClear() const noexcept
 
 void CardManager::Reset() noexcept
 {
-	for (size_t i = 0; i < card_set.size(); i++)
+	for (size_t i = 0; i < card_set.size(); ++i)
 	{
 		card_set[i].Activate();
 	}

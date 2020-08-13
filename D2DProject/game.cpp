@@ -172,33 +172,33 @@ void Game::LoadStage(int stage)
 
 void Game::Work()
 {
-	// card
-	card_manager.ManageCollision(ball);
-
 	// keyboard input
 	player.OnMoveLeft(p_window->keyboard.IsKeyPressed(VK_LEFT));
 	player.OnMoveRight(p_window->keyboard.IsKeyPressed(VK_RIGHT));
 	player.OnMoveUp(p_window->keyboard.IsKeyPressed(VK_UP));
 	player.OnMoveDown(p_window->keyboard.IsKeyPressed(VK_DOWN));
 
+	// card
+	card_manager.ManageCollision(ball);
+
 	// player
 	if ((player.GetMLeft() || player.GetMRight()) && (player.GetMUp() || player.GetMDown()))
 	{
 		if (p_window->keyboard.IsKeyPressed(VK_SHIFT))
-			player.SetSpeed(fspeed / sqrt(2.0f));
+			player.SetSpeed(player.fspeed / sqrt(2.0f));
 		else if (p_window->keyboard.IsKeyPressed(VK_CONTROL))
-			player.SetSpeed(sspeed / sqrt(2.0f));
+			player.SetSpeed(player.sspeed / sqrt(2.0f));
 		else
-			player.SetSpeed(uspeed / sqrt(2.0f));
+			player.SetSpeed(player.uspeed / sqrt(2.0f));
 	}
 	else
 	{
 		if (p_window->keyboard.IsKeyPressed(VK_SHIFT))
-			player.SetSpeed(fspeed);
+			player.SetSpeed(player.fspeed);
 		else if (p_window->keyboard.IsKeyPressed(VK_CONTROL))
-			player.SetSpeed(sspeed);
+			player.SetSpeed(player.sspeed);
 		else
-			player.SetSpeed(uspeed);
+			player.SetSpeed(player.uspeed);
 	}
 	if (!(player.GetMLeft() || player.GetMRight()))
 	{
@@ -208,76 +208,10 @@ void Game::Work()
 	// bumper
 	for (size_t i = 0; i < bumper_manager.bumper_set.size(); ++i)
 	{
-		if (Entity::IsCollided(player, bumper_manager.bumper_set[i]))
-		{
-			if (bumper_manager.bumper_set[i].GetBumperType() == Bumper::Type::CIRCULAR)
-			{
-				float angle = acos((player.GetHitbox().GetPos().x - bumper_manager.bumper_set[i].GetHitbox().GetPos().x) / player.GetDistance(bumper_manager.bumper_set[i]));
-				if (player.GetMLeft() || player.GetMRight())
-				{
-					if (bumper_manager.bumper_set[i].GetHitbox().GetPos().y < player.GetHitbox().GetPos().y)
-						angle = -angle;
-					if (angle > 0)
-						player.SetMUp(true);
-					else if (angle < 0)
-						player.SetMDown(true);
-				}
-				if (player.GetMUp() || player.GetMDown())
-				{
-					if (angle > PI / 2)
-						player.SetMLeft(true);
-					else if (angle < PI / 2)
-						player.SetMRight(true);
-				}
-			}
-			else
-			{
-				if (player.GetMLeft() || player.GetMRight())
-				{
-					bool prevent_brr = Utility::IsInRangeEqual(bumper_manager.bumper_set[i].GetHitbox().GetPosTL().x, player.GetHitbox().GetPos().x, bumper_manager.bumper_set[i].GetHitbox().GetPosBR().x);
-					if (Utility::IsInRangeEqual(0.0f, player.GetHitbox().GetPos().x - bumper_manager.bumper_set[i].GetHitbox().GetPosBR().x, player.GetHitbox().GetRadius()))
-						player.SetMLeft(false);
-					if (Utility::IsInRangeEqual(0.0f, bumper_manager.bumper_set[i].GetHitbox().GetPosTL().x - player.GetHitbox().GetPos().x, player.GetHitbox().GetRadius()))
-						player.SetMRight(false);
-					if (player.GetHitbox().GetPos().y < bumper_manager.bumper_set[i].GetHitbox().GetPosTL().y && !prevent_brr)
-						player.SetMUp(true);
-					if (player.GetHitbox().GetPos().y > bumper_manager.bumper_set[i].GetHitbox().GetPosBR().y && !prevent_brr)
-						player.SetMDown(true);
-				}
-				if (player.GetMUp() || player.GetMDown())
-				{
-					bool prevent_brr = Utility::IsInRangeEqual(bumper_manager.bumper_set[i].GetHitbox().GetPosTL().y, player.GetHitbox().GetPos().y, bumper_manager.bumper_set[i].GetHitbox().GetPosBR().y);
-					if (player.GetHitbox().GetPos().x < bumper_manager.bumper_set[i].GetHitbox().GetPosTL().x && !prevent_brr)
-						player.SetMLeft(true);
-					if (player.GetHitbox().GetPos().x > bumper_manager.bumper_set[i].GetHitbox().GetPosBR().x && !prevent_brr)
-						player.SetMRight(true);
-					if (Utility::IsInRangeEqual(0.0f, player.GetHitbox().GetPos().y - bumper_manager.bumper_set[i].GetHitbox().GetPosBR().y, player.GetHitbox().GetRadius()))
-						player.SetMUp(false);
-					if (Utility::IsInRangeEqual(0.0f, bumper_manager.bumper_set[i].GetHitbox().GetPosTL().y - player.GetHitbox().GetPos().y, player.GetHitbox().GetRadius()))
-						player.SetMDown(false);
-				}
-			}
-		}
-		if (Entity::IsCollided(ball, bumper_manager.bumper_set[i]))
-		{
-			if (bumper_manager.bumper_set[i].GetBumperType() == Bumper::Type::CIRCULAR)
-			{
-				ball.SetAngle(acos((ball.GetHitbox().GetPos().x - bumper_manager.bumper_set[i].GetHitbox().GetPos().x) / ball.GetDistance(bumper_manager.bumper_set[i])));
-				if (bumper_manager.bumper_set[i].GetHitbox().GetPos().y < ball.GetHitbox().GetPos().y)
-					ball.SetAngle(-ball.GetAngle());
-			}
-			else
-			{
-				// fuck you physics
-				if (Utility::IsInRangeEqual(0.0f, ball.GetHitbox().GetPos().x - bumper_manager.bumper_set[i].GetHitbox().GetPosBR().x, ball.GetHitbox().GetRadius()) ||
-					Utility::IsInRangeEqual(0.0f, bumper_manager.bumper_set[i].GetHitbox().GetPosTL().x - ball.GetHitbox().GetPos().x, ball.GetHitbox().GetRadius()))
-					ball.BounceVertical();
-				if (Utility::IsInRangeEqual(0.0f, ball.GetHitbox().GetPos().y - bumper_manager.bumper_set[i].GetHitbox().GetPosBR().y, ball.GetHitbox().GetRadius()) ||
-					Utility::IsInRangeEqual(0.0f, bumper_manager.bumper_set[i].GetHitbox().GetPosTL().y - ball.GetHitbox().GetPos().y, ball.GetHitbox().GetRadius()))
-					ball.BounceHorizontal();
-			}
-		}
+		ball.ManageCollision(bumper_manager.bumper_set[i]);
+		player.ManageCollision(bumper_manager.bumper_set[i]);
 	}
+
 	player.Move();
 
 	// ball

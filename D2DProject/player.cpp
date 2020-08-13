@@ -1,5 +1,7 @@
 #include "pch.h"
 #include "player.h"
+#include "bumper.h"
+#include "utility.h"
 
 Player::Player(SpriteSheet sprite, DWORD flags)
 	:
@@ -35,7 +37,61 @@ void Player::DefaultDraw()
 
 void Player::ManageCollision(Entity& entity)
 {
-
+	if (IsCollided(*this, entity))
+	{
+		Entity::Type type = entity.GetType();
+		if (type == Entity::Type::BUMPER)
+		{
+			Bumper* bumper = static_cast<Bumper*>(&entity);
+			if (bumper->GetBumperType() == Bumper::Type::CIRCULAR)
+			{
+				float angle = acos((GetHitbox().GetPos().x - bumper->GetHitbox().GetPos().x) / GetDistance(*bumper));
+				if (GetMLeft() || GetMRight())
+				{
+					if (GetHitbox().GetPos().y > bumper->GetHitbox().GetPos().y)
+						angle = -angle;
+					if (angle > 0)
+						SetMUp(true);
+					else if (angle < 0)
+						SetMDown(true);
+				}
+				if (GetMUp() || GetMDown())
+				{
+					if (angle > PI / 2)
+						SetMLeft(true);
+					else if (angle < PI / 2)
+						SetMRight(true);
+				}
+			}
+			else
+			{
+				if (GetMLeft() || GetMRight())
+				{
+					bool prevent_brr = Utility::IsInRangeEqual(bumper->GetHitbox().GetPosTL().x, GetHitbox().GetPos().x, bumper->GetHitbox().GetPosBR().x);
+					if (Utility::IsInRangeEqual(0.0f, GetHitbox().GetPos().x - bumper->GetHitbox().GetPosBR().x, GetHitbox().GetRadius()))
+						SetMLeft(false);
+					if (Utility::IsInRangeEqual(0.0f, bumper->GetHitbox().GetPosTL().x - GetHitbox().GetPos().x, GetHitbox().GetRadius()))
+						SetMRight(false);
+					if (GetHitbox().GetPos().y < bumper->GetHitbox().GetPosTL().y && !prevent_brr)
+						SetMUp(true);
+					if (GetHitbox().GetPos().y > bumper->GetHitbox().GetPosBR().y && !prevent_brr)
+						SetMDown(true);
+				}
+				if (GetMUp() || GetMDown())
+				{
+					bool prevent_brr = Utility::IsInRangeEqual(bumper->GetHitbox().GetPosTL().y, GetHitbox().GetPos().y, bumper->GetHitbox().GetPosBR().y);
+					if (GetHitbox().GetPos().x < bumper->GetHitbox().GetPosTL().x && !prevent_brr)
+						SetMLeft(true);
+					if (GetHitbox().GetPos().x > bumper->GetHitbox().GetPosBR().x && !prevent_brr)
+						SetMRight(true);
+					if (Utility::IsInRangeEqual(0.0f, GetHitbox().GetPos().y - bumper->GetHitbox().GetPosBR().y, GetHitbox().GetRadius()))
+						SetMUp(false);
+					if (Utility::IsInRangeEqual(0.0f, bumper->GetHitbox().GetPosTL().y - GetHitbox().GetPos().y, GetHitbox().GetRadius()))
+						SetMDown(false);
+				}
+			}
+		}
+	}
 }
 
 void Player::Move()

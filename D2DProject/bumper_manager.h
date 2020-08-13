@@ -11,6 +11,7 @@ public:
 	BumperManager(const BumperManager&) = delete;
 	BumperManager& operator= (const BumperManager&) = delete;
 	~BumperManager() = default;
+
 private:
 	std::vector<Bumper> bumper_set;
 	Bumper protobumper_circle, protobumper_vertical, protobumper_horizontal;

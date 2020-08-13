@@ -1,5 +1,8 @@
 #include "pch.h"
 #include "bumper.h"
+#include "player.h"
+#include "ball.h"
+#include "utility.h"
 
 using namespace D2D1;
 

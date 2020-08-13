@@ -36,6 +36,8 @@ public:
 	void SetMUp(bool signal);
 	void SetMDown(bool signal);
 	bool IsMoving();
+
+	const float uspeed = 4.0f, fspeed = 2.0f, sspeed = 6.0f;
 private:
 	int frame;
 	bool is_mleft = false, is_mright = false, is_mup = false, is_mdown = false;
