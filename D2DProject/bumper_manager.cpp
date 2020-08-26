@@ -9,3 +9,11 @@ BumperManager::BumperManager(const std::shared_ptr<Graphics>& p_gfx)
 	protobumper_horizontal(Bumper(SpriteSheet(L"data/image/bumper.png", p_gfx), Bumper::Type::HORIZONTAL, 60, 0))
 {
 }
+
+void BumperManager::Draw()
+{
+	for (size_t i = 0; i < bumper_set.size(); ++i)
+	{
+		bumper_set[i].Draw();
+	}
+}

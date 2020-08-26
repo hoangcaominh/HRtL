@@ -21,19 +21,18 @@ Ball::Ball(SpriteSheet sprite, DWORD flags)
 	this->flags = flags;
 }
 
-Entity::Type Ball::GetType() const
+Entity::Type Ball::GetType() const noexcept
 {
 	return Entity::Type::BALL;
 }
 
 void Ball::Draw()
 {
+	if (flags & ENTITY_INVISIBLE)
+		return;
+
 	// TODO: Adjust ball rotating speed based on angle
-	sprite_angle += rotate_angle;
-	if (sprite_angle > 180.0f)
-		sprite_angle -= 360.0f;
-	if (sprite_angle <= -180.0f)
-		sprite_angle += 360.0f;
+	sprite_angle = Utility::FormatDeg(sprite_angle + rotate_angle);
 
 	GetSprite()->Rotate(sprite_angle, GetCenter());
 	GetSprite()->DrawFrame(0, src, pos, scale);
@@ -62,63 +61,82 @@ void Ball::ManageCollision(Entity& entity)
 			}
 			else
 			{
+				// because I'm too lazy to make this ultra-precise
+				// but it's still stuck at the corner very precisely
+				// TODO: Make the ball bounce correctly
+				bool rebounced = false;
+
 				// fuck you physics
 				if (Utility::IsInRangeEqual(0.0f, GetHitbox().GetPos().x - bumper->GetHitbox().GetPosBR().x, GetHitbox().GetRadius()) ||
 					Utility::IsInRangeEqual(0.0f, bumper->GetHitbox().GetPosTL().x - GetHitbox().GetPos().x, GetHitbox().GetRadius()))
+				{
+					if (!rebounced)
+					{
+						rebounced = true;
+						pos.x += -speed * cos(angle);
+						pos.y -= -speed * sin(angle);
+					}
 					BounceVertical();
+				}
 				if (Utility::IsInRangeEqual(0.0f, GetHitbox().GetPos().y - bumper->GetHitbox().GetPosBR().y, GetHitbox().GetRadius()) ||
 					Utility::IsInRangeEqual(0.0f, bumper->GetHitbox().GetPosTL().y - GetHitbox().GetPos().y, GetHitbox().GetRadius()))
+				{
+					if (!rebounced)
+					{
+						pos.x += -speed * cos(angle);
+						pos.y -= -speed * sin(angle);
+					}
 					BounceHorizontal();
+				}
 			}
 		}
-	}
-
-	if (!IsInBoundLeft())
-	{
-		if (angle > -PI && angle < -PI / 2)
-			rotate_angle = rotate_const;
-		else if (angle == PI)
-			rotate_angle = 0.0f;
-		else
-			rotate_angle = -rotate_const;
-	}
-	if (!IsInBoundRight())
-	{
-		if (angle > 0 && angle < PI / 2)
-			rotate_angle = rotate_const;
-		else if (angle == 0.0f)
-			rotate_angle = 0.0f;
-		else
-			rotate_angle = -rotate_const;
-	}
-	if (!IsInBoundTop())
-	{
-		if (angle > PI / 2 && angle < PI)
-			rotate_angle = rotate_const;
-		else if (angle == PI / 2)
-			rotate_angle = 0.0f;
-		else
-			rotate_angle = -rotate_const;
-	}
-	if (!IsInBoundBottom())
-	{
-		if (angle > -PI / 2 && angle < 0)
-			rotate_angle = rotate_const;
-		else if (angle == -PI / 2)
-			rotate_angle = 0.0f;
-		else
-			rotate_angle = -rotate_const;
 	}
 }
 
 void Ball::Move()
 {
-	if (!IsInBoundLeft() || !IsInBoundRight())
+	if (bool left = !IsInBoundLeft(), right = !IsInBoundRight(); left || right)
 	{
+		if (left)
+		{
+			if (angle > -PI && angle < -PI / 2)
+				rotate_angle = rotate_const;
+			else if (angle == PI)
+				rotate_angle = 0.0f;
+			else
+				rotate_angle = -rotate_const;
+		}
+		if (right)
+		{
+			if (angle > 0 && angle < PI / 2)
+				rotate_angle = rotate_const;
+			else if (angle == 0.0f)
+				rotate_angle = 0.0f;
+			else
+				rotate_angle = -rotate_const;
+		}
 		BounceVertical();
 	}
-	if (!IsInBoundTop() || !IsInBoundBottom())
+	if (bool top = !IsInBoundTop(), bottom = !IsInBoundBottom(); top || bottom)
 	{
+		if (top)
+		{
+			if (angle > PI / 2 && angle < PI)
+				rotate_angle = rotate_const;
+			else if (angle == PI / 2)
+				rotate_angle = 0.0f;
+			else
+				rotate_angle = -rotate_const;
+		}
+		if (bottom)
+		{
+			if (angle > -PI / 2 && angle < 0)
+				rotate_angle = rotate_const;
+			else if (angle == -PI / 2)
+				rotate_angle = 0.0f;
+			else
+				rotate_angle = -rotate_const;
+		}
 		BounceHorizontal();
 	}
 
@@ -128,17 +146,25 @@ void Ball::Move()
 
 void Ball::BounceVertical()
 {
-	SetAngle(PI - angle);
+	angle = Utility::FormatRad(PI - angle);
 }
 
 void Ball::BounceHorizontal()
 {
-	SetAngle(-angle);
+	angle = Utility::FormatRad(-angle);
 }
 
 void Ball::BounceCircle(Entity& entity)
 {
-	SetAngle(acos((GetHitbox().GetPos().x - entity.GetHitbox().GetPos().x) / GetDistance(entity)));
+	// TODO: this is correct, but will stick to the player if they are moving
+	/*
+	float angle_delta = acos((GetHitbox().GetPos().x - entity.GetHitbox().GetPos().x) / GetDistance(entity));
 	if (entity.GetHitbox().GetPos().y < GetHitbox().GetPos().y)
-		SetAngle(-angle);
+		angle_delta = -angle_delta;
+	SetAngle(PI - angle + 2 * angle_delta);
+	*/
+	angle = acos((GetHitbox().GetPos().x - entity.GetHitbox().GetPos().x) / GetDistance(entity));
+	if (entity.GetHitbox().GetPos().y < GetHitbox().GetPos().y)
+		angle = -angle;
+	angle = Utility::FormatRad(angle);
 }

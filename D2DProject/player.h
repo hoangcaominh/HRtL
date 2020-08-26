@@ -11,7 +11,7 @@ public:
 	Player& operator= (const Player&) = delete;
 	~Player() override = default;
 
-	Entity::Type GetType() const override;
+	Entity::Type GetType() const noexcept override;
 	void Draw() override;
 	void DefaultDraw();
 

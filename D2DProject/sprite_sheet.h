@@ -77,10 +77,10 @@ public:
 	/// Lock the transformation to make other objects not affected by the called transform function
 	/// </summary>
 	void LockTransform();
-	std::shared_ptr<Graphics>& GetGfx()
-	{
-		return p_gfx;
-	}
+	/// <summary>
+	/// Get the graphics pointer of the sprite
+	/// </summary>
+	std::shared_ptr<Graphics>& GetGfx();
 private:
 	std::shared_ptr<Graphics> p_gfx;
 	Microsoft::WRL::ComPtr<ID2D1Bitmap> p_bmp;

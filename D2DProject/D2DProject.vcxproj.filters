@@ -102,6 +102,12 @@
     <ClInclude Include="bumper_manager.h">
       <Filter>Game</Filter>
     </ClInclude>
+    <ClInclude Include="portal.h">
+      <Filter>Game</Filter>
+    </ClInclude>
+    <ClInclude Include="portal_manager.h">
+      <Filter>Game</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="pch.cpp">
@@ -168,6 +174,12 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="bumper_manager.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="portal.cpp">
+      <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="portal_manager.cpp">
       <Filter>Game</Filter>
     </ClCompile>
   </ItemGroup>

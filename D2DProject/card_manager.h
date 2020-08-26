@@ -12,8 +12,14 @@ public:
 	CardManager& operator= (const CardManager&) = delete;
 	~CardManager() = default;
 
+	/// <summary>
+	/// Draw a stage's bumper set
+	/// </summary>
 	void Draw();
-
+	/// <summary>
+	/// Check for the card set collision with an entity
+	/// </summary>
+	/// <param name="entity">The entity to check collision with</param>
 	void ManageCollision(Entity& entity);
 	/// <summary>
 	/// Check if there are no active cards on screen
@@ -24,7 +30,7 @@ public:
 	/// </summary>
 	void Reset() noexcept;
 private:
-	Card protocard;
 	std::vector<Card> card_set;
+	Card protocard;
 	bool all_clear;
 };

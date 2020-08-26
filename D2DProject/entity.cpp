@@ -129,25 +129,25 @@ void Entity::Hitbox::SetRadius(float radius) noexcept
 Entity::Entity()
     :
     p_sprite(nullptr),
-    pos({}), src({}),
+    pos({}), pos_prev({}), src({}),
     width(0), height(0),
-    scale(0.0f),
+    scale(0.0f), scale_prev(0.0f),
     hitbox(this, GetCenter(), 0, 0),
-    flags(0)
+    flags(0), flags_prev(0)
 {
 }
 
 Entity::Entity(const Entity& entity)
     :
     p_sprite(entity.p_sprite),
-    pos(entity.pos), src(entity.src),
+    pos(entity.pos), pos_prev(entity.pos), src(entity.src),
     width(entity.width), height(entity.height),
-    scale(entity.scale),
+    scale(entity.scale), scale_prev(entity.scale),
     hitbox(entity.hitbox, this),
-    flags(entity.flags)
+    flags(entity.flags), flags_prev(entity.flags)
 {
 }
-Entity::Type Entity::GetType() const
+Entity::Type Entity::GetType() const noexcept
 {
     return Type::ENTITY;
 }
@@ -173,6 +173,7 @@ POINTF Entity::GetCorner() const noexcept
 
 void Entity::SetCorner(POINTF pos) noexcept
 {
+    pos_prev = this->pos;
     this->pos = pos;
 }
 
@@ -183,6 +184,7 @@ POINTF Entity::GetCenter() const noexcept
 
 void Entity::SetCenter(POINTF pos) noexcept
 {
+    pos_prev = this->pos;
     this->pos = { pos.x - (float)GetWidth() / 2, pos.y - (float)GetHeight() / 2 };
 }
 
@@ -193,6 +195,7 @@ POINT Entity::GetCornerInt() const noexcept
 
 void Entity::SetCornerInt(POINT pos) noexcept
 {
+    pos_prev = this->pos;
     this->pos = { (float)pos.x, (float)pos.y };
 }
 
@@ -203,7 +206,13 @@ POINT Entity::GetCenterInt() const noexcept
 
 void Entity::SetCenterInt(POINT pos) noexcept
 {
+    pos_prev = this->pos;
     this->pos = { (float)(pos.x - GetWidth()) / 2, (float)(pos.y - GetHeight()) / 2 };
+}
+
+void Entity::SetPosPrev() noexcept
+{
+    std::swap(pos, pos_prev);
 }
 
 int Entity::GetWidth() const noexcept
@@ -234,16 +243,22 @@ float Entity::GetScale() const noexcept
 
 void Entity::SetScale(float scale) noexcept
 {
+    scale_prev = this->scale;
     this->scale = scale;
 }
 
-bool Entity::IsCollided(Entity& e1, Entity& e2) noexcept
+void Entity::SetScalePrev() noexcept
 {
-    if (e1.GetHitbox().GetType() == Hitbox::Type::CIRCLE && e2.GetHitbox().GetType() == Hitbox::Type::CIRCLE)
+    std::swap(scale, scale_prev);
+}
+
+bool IsCollided(Entity& e1, Entity& e2)
+{
+    if (e1.hitbox.GetType() == Entity::Hitbox::Type::CIRCLE && e2.hitbox.GetType() == Entity::Hitbox::Type::CIRCLE)
         return (e1.hitbox.GetPos().x - e2.hitbox.GetPos().x) * (e1.hitbox.GetPos().x - e2.hitbox.GetPos().x) +
         (e1.hitbox.GetPos().y - e2.hitbox.GetPos().y) * (e1.hitbox.GetPos().y - e2.hitbox.GetPos().y) <
-        (e1.GetHitbox().GetRadius() + e2.GetHitbox().GetRadius()) * (e1.GetHitbox().GetRadius() + e2.GetHitbox().GetRadius());
-    if (e1.GetHitbox().GetType() == Hitbox::Type::RECTANGLE && e2.GetHitbox().GetType() == Hitbox::Type::RECTANGLE)
+        (e1.hitbox.GetRadius() + e2.hitbox.GetRadius()) * (e1.hitbox.GetRadius() + e2.hitbox.GetRadius());
+    if (e1.hitbox.GetType() == Entity::Hitbox::Type::RECTANGLE && e2.hitbox.GetType() == Entity::Hitbox::Type::RECTANGLE)
         return e1.hitbox.GetPos().x - e2.hitbox.GetPos().x < e2.GetWidth() &&
         e2.hitbox.GetPos().x - e1.hitbox.GetPos().x < e1.GetWidth() &&
         e1.hitbox.GetPos().y - e2.hitbox.GetPos().y < e2.GetHeight() &&
@@ -251,7 +266,7 @@ bool Entity::IsCollided(Entity& e1, Entity& e2) noexcept
     else
     {
         POINTF center;
-        if (e1.GetHitbox().GetType() == Hitbox::Type::CIRCLE && e2.GetHitbox().GetType() == Hitbox::Type::RECTANGLE)
+        if (e1.hitbox.GetType() == Entity::Hitbox::Type::CIRCLE && e2.hitbox.GetType() == Entity::Hitbox::Type::RECTANGLE)
         {
             center = e1.hitbox.GetPos();
             if (e1.hitbox.GetPos().x < e2.hitbox.GetPosTL().x)
@@ -264,9 +279,9 @@ bool Entity::IsCollided(Entity& e1, Entity& e2) noexcept
                 center.y = e2.hitbox.GetPosBR().y;
             return (e1.hitbox.GetPos().x - center.x) * (e1.hitbox.GetPos().x - center.x) +
                 (e1.hitbox.GetPos().y - center.y) * (e1.hitbox.GetPos().y - center.y) <
-                e1.GetHitbox().GetRadius() * e1.GetHitbox().GetRadius();
+                e1.hitbox.GetRadius() * e1.hitbox.GetRadius();
         }
-        else if (e1.GetHitbox().GetType() == Hitbox::Type::RECTANGLE && e2.GetHitbox().GetType() == Hitbox::Type::CIRCLE)
+        else if (e1.hitbox.GetType() == Entity::Hitbox::Type::RECTANGLE && e2.hitbox.GetType() == Entity::Hitbox::Type::CIRCLE)
         {
             center = e2.hitbox.GetPos();
             if (e2.hitbox.GetPos().x < e1.hitbox.GetPosTL().x)
@@ -279,7 +294,7 @@ bool Entity::IsCollided(Entity& e1, Entity& e2) noexcept
                 center.y = e1.hitbox.GetPosBR().y;
             return (e2.hitbox.GetPos().x - center.x) * (e2.hitbox.GetPos().x - center.x) +
                 (e2.hitbox.GetPos().y - center.y) * (e2.hitbox.GetPos().y - center.y) <
-                e2.GetHitbox().GetRadius() * e2.GetHitbox().GetRadius();
+                e2.hitbox.GetRadius() * e2.hitbox.GetRadius();
         }
         else
             return false;
@@ -307,5 +322,11 @@ DWORD Entity::GetFlags() const noexcept
 
 void Entity::SetFlags(DWORD flags) noexcept
 {
+    flags_prev = this->flags;
     this->flags = flags;
+}
+
+void Entity::SetFlagsPrev() noexcept
+{
+    std::swap(flags, flags_prev);
 }

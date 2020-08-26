@@ -39,22 +39,10 @@ public:
 		const char* GetType() const noexcept override;
 	};
 
-	Microsoft::WRL::ComPtr<ID2D1RenderTarget> GetRenderTarget()
-	{
-		return p_rendertarget;
-	}
-	void BeginDraw()
-	{
-		p_rendertarget->BeginDraw();
-	}
-	void EndDraw()
-	{
-		p_rendertarget->EndDraw();
-	}
-	void ClearScreen(float r, float g, float b)
-	{
-		p_rendertarget->Clear(D2D1::ColorF(r, g, b));
-	}
+	Microsoft::WRL::ComPtr<ID2D1RenderTarget> GetRenderTarget();
+	void BeginDraw();
+	void EndDraw();
+	void ClearScreen(float r, float g, float b);
 private:
 	Microsoft::WRL::ComPtr<ID2D1Factory> p_factory;
 	Microsoft::WRL::ComPtr<ID2D1HwndRenderTarget> p_rendertarget;

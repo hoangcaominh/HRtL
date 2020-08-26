@@ -19,13 +19,16 @@ Player::Player(SpriteSheet sprite, DWORD flags)
 	this->flags = flags;
 }
 
-Entity::Type Player::GetType() const
+Entity::Type Player::GetType() const noexcept
 {
 	return Type::PLAYER;
 }
 
 void Player::Draw()
 {
+	if (flags & ENTITY_INVISIBLE)
+		return;
+
 	GetSprite()->DrawFrame((frame / 5) % (8 - (src.x / width)), src, pos, scale);
 	++frame;
 }

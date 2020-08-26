@@ -35,16 +35,36 @@ Card::Card(const Card& card)
 {
 }
 */
-Entity::Type Card::GetType() const
+Entity::Type Card::GetType() const noexcept
 {
 	return Type::CARD;
 }
 
 void Card::Draw()
 {
+	if (flags & ENTITY_INVISIBLE)
+		return;
+
 	if (IsActive())
 	{
 		GetSprite()->DrawFrame(level - 1, src, pos, scale);
+	}
+}
+
+void Card::ManageCollision(Entity& entity)
+{
+	if (entity.GetType() == Entity::Type::BALL)
+	{
+		bool collided = IsCollided(*this, entity);
+		if (collided && !is_hit)
+		{
+			Deactivate();
+			is_hit = true;
+		}
+		else if (!collided && is_hit)
+		{
+			is_hit = false;
+		}
 	}
 }
 
@@ -61,22 +81,6 @@ void Card::Activate() noexcept
 void Card::Deactivate() noexcept
 {
 	level -= 1;
-}
-
-void Card::ManageCollision(Entity& entity) noexcept
-{
-	if (entity.GetType() == Entity::Type::BALL)
-	{
-		if (IsCollided(*this, entity) && !is_hit)
-		{
-			Deactivate();
-			is_hit = true;
-		}
-		else if (!IsCollided(*this, entity) && is_hit)
-		{
-			is_hit = false;
-		}
-	}
 }
 
 int Card::GetLevel() const noexcept

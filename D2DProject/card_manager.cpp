@@ -3,8 +3,8 @@
 
 CardManager::CardManager(Card card)
 	:
-	protocard(card),
 	card_set(std::vector<Card>()),
+	protocard(card),
 	all_clear(true)
 {
 }

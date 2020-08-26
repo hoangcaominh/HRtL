@@ -8,6 +8,7 @@
 #include "ball.h"
 #include "card_manager.h"
 #include "bumper_manager.h"
+#include "portal_manager.h"
 
 class Game
 {
@@ -20,6 +21,7 @@ public:
 	int Main();
 private:
 	void LoadStage(int stage);
+	int cooldown = 240, stage = 0;
 	void Work();
 	void Draw();
 
@@ -32,9 +34,10 @@ private:
 	Ball ball;
 	// card manager
 	CardManager card_manager;
-	int cooldown = 240, stage = 0;
 	// bumper manager
 	BumperManager bumper_manager;
+	// portal manager
+	PortalManager portal_manager;
 
 	// text
 	std::unique_ptr<DirectDraw> p_ddraw;

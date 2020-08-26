@@ -52,13 +52,16 @@ Bumper::Bumper(SpriteSheet sprite, Type type, int length, DWORD flags)
 	this->flags = flags;
 }
 
-Entity::Type Bumper::GetType() const
+Entity::Type Bumper::GetType() const noexcept
 {
 	return Entity::Type::BUMPER;
 }
 
 void Bumper::Draw()
 {
+	if (flags & ENTITY_INVISIBLE)
+		return;
+
 	if (type == Type::CIRCULAR)
 	{
 		GetSprite()->DrawFrame(0, src, pos, scale);

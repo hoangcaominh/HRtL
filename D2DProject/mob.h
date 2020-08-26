@@ -10,7 +10,7 @@ public:
 	Mob& operator= (const Mob&) = default;
 	virtual ~Mob() override = default;
 
-	virtual Entity::Type GetType() const override;
+	virtual Entity::Type GetType() const noexcept override;
 	/// <summary>
 	/// Get the speed of the mob
 	/// </summary>
@@ -20,6 +20,10 @@ public:
 	/// </summary>
 	void SetSpeed(float speed) noexcept;
 	/// <summary>
+	/// Undo the most recent speed set
+	/// </summary>
+	void SetSpeedPrev() noexcept;
+	/// <summary>
 	/// Get the angle of the mob
 	/// </summary>
 	float GetAngle() const noexcept;
@@ -27,6 +31,10 @@ public:
 	/// Set the angle of the mob
 	/// </summary>
 	void SetAngle(float angle) noexcept;
+	/// <summary>
+	/// Undo the most recent angle set
+	/// </summary>
+	void SetAnglePrev() noexcept;
 	/// <summary>
 	/// Get the boundary where the mob can exist
 	/// </summary>
@@ -65,6 +73,6 @@ public:
 	/// </summary>
 	virtual void Move() = 0;
 protected:
-	float speed = 0.0f, angle = 0.0f;
+	float speed, speed_prev, angle, angle_prev;
 	RECT bound = {}; // Tthe region where the mob can stay active
 };

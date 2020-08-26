@@ -179,3 +179,8 @@ void SpriteSheet::LockTransform()
 {
 	p_gfx->GetRenderTarget()->SetTransform(Matrix3x2F::Identity());
 }
+
+std::shared_ptr<Graphics>& SpriteSheet::GetGfx()
+{
+	return p_gfx;
+}

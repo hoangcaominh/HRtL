@@ -30,9 +30,9 @@ float Utility::FormatRad(float angle) noexcept
 
 float Utility::FormatDeg(float angle) noexcept
 {
-	if (angle >= 360.0f)
+	if (angle > 180.0f)
 		return angle - 360.0f;
-	else if (angle < 0)
+	else if (angle < -180.0f)
 		return angle + 360.0f;
 	else
 		return angle;
@@ -46,6 +46,16 @@ const std::uniform_int_distribution<int> Utility::RNG::RNG_dist(INT32_MIN, INT32
 const std::uniform_real_distribution<float> Utility::RNG::RNGF_dist(0.0f, 1.0f);
 const std::uniform_real_distribution<float> Utility::RNG::RandDeg_dist(-180.0f, 180.0f);
 const std::uniform_real_distribution<float> Utility::RNG::RandRad_dist(-PI, PI);
+
+unsigned int Utility::RNG::GetSeed()
+{
+	return seed;
+}
+
+std::mt19937 Utility::RNG::GetGenerator()
+{
+	return generator;
+}
 
 void Utility::RNG::Init()
 {
@@ -73,12 +83,12 @@ float Utility::RNG::RandRad()
 	return RandRad_dist(generator);
 }
 
-int Utility::RNG::Rand(int& min, int& max)
+int Utility::RNG::Rand(int min, int max)
 {
-	return int(RNGF() * (max - min)) + min;
+	return int(roundf(RNGF() * (max - min))) + min;
 }
 
-float Utility::RNG::RandF(float& min, float& max)
+float Utility::RNG::RandF(float min, float max)
 {
 	return RNGF() * (max - min) + min;
 }

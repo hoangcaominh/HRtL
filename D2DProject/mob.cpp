@@ -2,10 +2,13 @@
 #include "mob.h"
 
 Mob::Mob()
+    :
+    speed(0.0f), speed_prev(0.0f),
+    angle(0.0f), angle_prev(0.0f)
 {
 }
 
-Entity::Type Mob::GetType() const
+Entity::Type Mob::GetType() const noexcept
 {
     return Type::MOB;
 }
@@ -17,7 +20,13 @@ float Mob::GetSpeed() const noexcept
 
 void Mob::SetSpeed(float speed) noexcept
 {
+    speed_prev = this->speed;
     this->speed = speed;
+}
+
+void Mob::SetSpeedPrev() noexcept
+{
+    std::swap(speed, speed_prev);
 }
 
 float Mob::GetAngle() const noexcept
@@ -27,7 +36,13 @@ float Mob::GetAngle() const noexcept
 
 void Mob::SetAngle(float angle) noexcept
 {
+    angle_prev = this->angle;
     this->angle = Utility::FormatRad(angle);
+}
+
+void Mob::SetAnglePrev() noexcept
+{
+    std::swap(angle, angle_prev);
 }
 
 RECT Mob::GetBound() const noexcept

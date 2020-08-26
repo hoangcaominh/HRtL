@@ -6,7 +6,7 @@
 
 // entity macros
 #define ENTITY_INVISIBLE 0b1
-#define ENTITY_INVINCIBLE 0b10
+#define ENTITY_NOHITBOX 0b10
 #define ENTITY_LETHAL 0b100
 
 /// <summary>
@@ -20,6 +20,7 @@ public:
 		ENTITY,
 		CARD,
 		BUMPER,
+		PORTAL,
 		MOB,
 		BALL,
 		PLAYER,
@@ -129,7 +130,7 @@ public:
 	/// <summary>
 	/// Get the classname of the entity
 	/// </summary>
-	virtual Entity::Type GetType() const;
+	virtual Entity::Type GetType() const noexcept;
 	/// <summary>
 	/// Get the top left corner position of the entity
 	/// </summary>
@@ -163,6 +164,10 @@ public:
 	/// </summary>
 	void SetCenterInt(POINT pos) noexcept;
 	/// <summary>
+	/// Undo the most recent position set
+	/// </summary>
+	void SetPosPrev() noexcept;
+	/// <summary>
 	/// Get the width of the output sprite
 	/// </summary>
 	int GetWidth() const noexcept;
@@ -188,10 +193,14 @@ public:
 	/// </summary>
 	void SetScale(float scale) noexcept;
 	/// <summary>
+	/// Undo the most recent scale set
+	/// </summary>
+	void SetScalePrev() noexcept;
+	/// <summary>
 	/// Check whether two entities are collided with each other. Touching does not count
 	/// </summary>
 	/// <param name="entity">The entity to check for collision</param>
-	static bool IsCollided(Entity& e1, Entity& e2) noexcept;
+	friend bool IsCollided(Entity& e1, Entity& e2);
 	/// <summary>
 	/// Function handle when collision is detected
 	/// </summary>
@@ -219,12 +228,16 @@ public:
 	/// Set the entity's flags
 	/// </summary>
 	void SetFlags(DWORD flags) noexcept;
+	/// <summary>
+	/// Undo the most recent flag set
+	/// </summary>
+	void SetFlagsPrev() noexcept;
 protected:
 	std::shared_ptr<SpriteSheet> p_sprite; // Pointer to the sprite object
-	POINTF pos; // Position of the sprite on the window client
 	POINT src; // Position of the sprite frame, starting from top left
 	int width, height; // Width and height of the sprite
+	POINTF pos, pos_prev; // Position of the sprite on the window client
 	Hitbox hitbox;
-	float scale;
-	DWORD flags;
+	float scale, scale_prev;
+	DWORD flags, flags_prev;
 };

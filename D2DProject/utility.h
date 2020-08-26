@@ -24,6 +24,9 @@ namespace Utility
 	class RNG
 	{
 	public:
+		static unsigned int GetSeed();
+		static std::mt19937 GetGenerator();
+
 		// RNG initialization
 		static void Init();
 
@@ -40,11 +43,13 @@ namespace Utility
 		static float RandRad();
 
 		// RNG int32_t value from min to max inclusively
-		static int Rand(int& min, int& max);
+		static int Rand(int min, int max);
 
 		// RNG float value from min to max inclusively
-		static float RandF(float& min, float& max);
+		static float RandF(float min, float max);
 	private:
+		RNG() = delete;
+
 		// The seed
 		static unsigned int seed;
 		// The RNG generator

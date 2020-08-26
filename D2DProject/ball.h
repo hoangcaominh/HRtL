@@ -11,7 +11,7 @@ public:
 	Ball& operator= (const Ball&) = delete;
 	~Ball() override = default;
 
-	Entity::Type GetType() const override;
+	Entity::Type GetType() const noexcept override;
 	void Draw() override;
 
 	void ManageCollision(Entity& entity) override;

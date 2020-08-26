@@ -81,3 +81,23 @@ const char* Graphics::DeviceRemovedException::GetType() const noexcept
 	return "Graphics Exception (Device Removed) [DXGI_ERROR_DEVICE_REMOVED]";
 }
 
+Microsoft::WRL::ComPtr<ID2D1RenderTarget> Graphics::GetRenderTarget()
+{
+	return p_rendertarget;
+}
+
+void Graphics::BeginDraw()
+{
+	p_rendertarget->BeginDraw();
+}
+
+void Graphics::EndDraw()
+{
+	p_rendertarget->EndDraw();
+}
+
+void Graphics::ClearScreen(float r, float g, float b)
+{
+	p_rendertarget->Clear(D2D1::ColorF(r, g, b));
+}
+

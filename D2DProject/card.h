@@ -12,13 +12,13 @@ public:
 	Card& operator= (const Card&) = default;
 	~Card() override = default;
 
-	Entity::Type GetType() const override;
+	Entity::Type GetType() const noexcept override;
 	void Draw() override;
+	void ManageCollision(Entity& entity) override;
 
 	bool IsActive() const noexcept;
 	void Activate() noexcept;
 	void Deactivate() noexcept;
-	void ManageCollision(Entity& entity) noexcept override;
 	/// <summary>
 	/// Get the level of the card
 	/// </summary>

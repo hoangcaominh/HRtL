@@ -11,7 +11,8 @@ Game::Game(const std::shared_ptr<Window>& p_window)
 	player(SpriteSheet(L"data/image/pl00.png", p_window->GetGfx(), 32, 48), 0),
 	ball(SpriteSheet(L"data/image/ball-small.png", p_window->GetGfx()), 0),
 	card_manager(CardManager(Card(SpriteSheet(L"data/image/lesanae.png", p_window->GetGfx(), 600, 600), 0))),
-	bumper_manager(p_window->GetGfx())
+	bumper_manager(p_window->GetGfx()),
+	portal_manager(PortalManager(Portal(SpriteSheet(L"data/image/portal.png", p_window->GetGfx(), 60, 60), 0)))
 {
 	Utility::RNG::Init();
 	std::wifstream file("data/stage/stagedef.txt");
@@ -23,7 +24,7 @@ Game::Game(const std::shared_ptr<Window>& p_window)
 
 	player.SetBound(RECT{ -1, -1, p_window->GetWidth(), p_window->GetHeight() });
 	ball.SetBound(RECT{ -1, -1, p_window->GetWidth(), p_window->GetHeight() });
-	ball.SetAngle(Utility::DegToRad(45.0f));
+	ball.SetAngle(Utility::DegToRad(0.0f));
 	p_ddraw->SetBrushColor(ColorF::Lime);
 	p_ddraw->FormatText(L"", nullptr, 32.0f, DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL);
 	LoadStage(stage);
@@ -82,19 +83,23 @@ int Game::Main()
 		}
 
 #ifdef _DEBUG
-	// text
-	p_ddraw->DrawText(std::to_wstring(ball.GetAngle() / PI * 180.0f).c_str(), Utility::GetRectF(0, 555, p_window->GetWidth(), p_window->GetHeight()));
-	// p_ddraw->DrawEllipse(Point2F(ball.GetHitbox().GetPos().x, ball.GetHitbox().GetPos().y), ball.GetRadius(), ball.GetRadius());
-		for (auto i = 0; i <= 12; ++i)
+		// text
+		p_ddraw->DrawText(std::to_wstring(ball.GetAngle() / PI * 180.0f).c_str(), Utility::GetRectF(0, 555, p_window->GetWidth(), p_window->GetHeight()));
+		// p_ddraw->DrawEllipse(Point2F(ball.GetHitbox().GetPos().x, ball.GetHitbox().GetPos().y), ball.GetRadius(), ball.GetRadius());
+		for (size_t i = 0; i < card_manager.card_set.size(); ++i)
 		{
-			Card temp = card_manager.card_set[i];
-			// p_ddraw->DrawText(std::to_wstring(temp.GetRadius()).c_str(), Utility::GetRectF(100, 200, p_window->GetWidth(), p_window->GetHeight()));
-			p_ddraw->DrawHitbox(temp);
+			p_ddraw->DrawHitbox(card_manager.card_set[i]);
 		}
-		card_manager.card_set[1].ManageCollision(player);
 		p_ddraw->DrawHitbox(ball);
 		for (size_t i = 0; i < bumper_manager.bumper_set.size(); ++i)
+		{
 			p_ddraw->DrawHitbox(bumper_manager.bumper_set[i]);
+		}
+		for (size_t i = 0; i < portal_manager.portal_set.size(); ++i)
+		{
+			p_ddraw->DrawHitbox(portal_manager.portal_set[i]);
+		}
+		// p_ddraw->DrawText(std::to_wstring(Utility::RNG::GetSeed()).c_str(), Utility::GetRectF(0, 0, p_window->GetWidth(), p_window->GetHeight()));
 #endif // _DEBUG
 	}
 	return 0;
@@ -136,7 +141,7 @@ void Game::LoadStage(int stage)
 	}
 
 	// bumper section
-	// clear the previous stage's card set
+	// clear the previous stage's bumper set
 	bumper_manager.bumper_set.clear();
 	int type, length;
 	size = x = y = 0;
@@ -168,6 +173,18 @@ void Game::LoadStage(int stage)
 			break;
 		}
 	}
+
+	// portal section
+	// clear the previous stage's portal set
+	portal_manager.portal_set.clear();
+	portal_manager.protoportal.SetCenter({ 300.0f, 300.0f });
+	portal_manager.portal_set.push_back(portal_manager.protoportal);
+	portal_manager.protoportal.SetCenter({ 500.0f, 300.0f });
+	portal_manager.portal_set.push_back(portal_manager.protoportal);
+	portal_manager.protoportal.SetCenter({ 300.0f, 500.0f });
+	portal_manager.portal_set.push_back(portal_manager.protoportal);
+	portal_manager.protoportal.SetCenter({ 500.0f, 500.0f });
+	portal_manager.portal_set.push_back(portal_manager.protoportal);
 }
 
 void Game::Work()
@@ -178,10 +195,6 @@ void Game::Work()
 	player.OnMoveUp(p_window->keyboard.IsKeyPressed(VK_UP));
 	player.OnMoveDown(p_window->keyboard.IsKeyPressed(VK_DOWN));
 
-	// card
-	card_manager.ManageCollision(ball);
-
-	// player
 	if ((player.GetMLeft() || player.GetMRight()) && (player.GetMUp() || player.GetMDown()))
 	{
 		if (p_window->keyboard.IsKeyPressed(VK_SHIFT))
@@ -205,6 +218,12 @@ void Game::Work()
 		player.DefaultDraw();
 	}
 
+	// card
+	card_manager.ManageCollision(ball);
+
+	// portal
+	portal_manager.ManageCollision(ball);
+
 	// bumper
 	for (size_t i = 0; i < bumper_manager.bumper_set.size(); ++i)
 	{
@@ -212,6 +231,7 @@ void Game::Work()
 		player.ManageCollision(bumper_manager.bumper_set[i]);
 	}
 
+	// player
 	player.Move();
 
 	// ball
@@ -223,6 +243,12 @@ void Game::Draw()
 {
 	// card
 	card_manager.Draw();
+
+	// portal
+	portal_manager.Draw();
+
+	// bumper
+	bumper_manager.Draw();
 
 	// player
 	player.Draw();
@@ -236,8 +262,4 @@ void Game::Draw()
 
 	// ball
 	ball.Draw();
-
-	// bumper
-	for (size_t i = 0; i < bumper_manager.bumper_set.size(); ++i)
-		bumper_manager.bumper_set[i].Draw();
 }

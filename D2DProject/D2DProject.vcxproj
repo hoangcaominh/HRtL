@@ -197,6 +197,8 @@
     <ClInclude Include="mouse.h" />
     <ClInclude Include="pch.h" />
     <ClInclude Include="player.h" />
+    <ClInclude Include="portal.h" />
+    <ClInclude Include="portal_manager.h" />
     <ClInclude Include="Resource.h" />
     <ClInclude Include="sprite_sheet.h" />
     <ClInclude Include="targetver.h" />
@@ -228,6 +230,8 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Create</PrecompiledHeader>
     </ClCompile>
     <ClCompile Include="player.cpp" />
+    <ClCompile Include="portal.cpp" />
+    <ClCompile Include="portal_manager.cpp" />
     <ClCompile Include="sprite_sheet.cpp" />
     <ClCompile Include="utility.cpp" />
     <ClCompile Include="window.cpp" />
