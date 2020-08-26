@@ -5,7 +5,7 @@ using namespace D2D1;
 
 App::App()
 	:
-	p_window(std::make_shared<Window>(800, 600, L"Highly Responsive to LeSanae")),
+	p_window(std::make_shared<Window>(960, 720, L"Highly Responsive to LeSanae")),
 	p_ddraw(std::make_unique<DirectDraw>(p_window->GetGfx())),
 	option(0),
 	cooldown(25),
@@ -114,7 +114,7 @@ void App::Process()
 		}
 
 		info_print_config();
-		p_ddraw->DrawText(L"ver 0.002a", RectF(0, (float)p_window->GetHeight() - 24.0f, (float)p_window->GetWidth(), (float)p_window->GetHeight()));
+		p_ddraw->DrawText(L"ver 0.003a", RectF(0, (float)p_window->GetHeight() - 24.0f, (float)p_window->GetWidth(), (float)p_window->GetHeight()));
 		// p_ddraw->DrawText(std::to_wstring(cooldown).c_str(), RectF(0, (float)p_window->GetHeight() - 24.0f, (float)p_window->GetWidth(), (float)p_window->GetHeight()));
 		// p_ddraw->DrawText(std::to_wstring(Utility::RNG::RNG()).c_str(), RectF(0, (float)p_window->GetHeight() - 24.0f, (float)p_window->GetWidth(), (float)p_window->GetHeight()));
 	}

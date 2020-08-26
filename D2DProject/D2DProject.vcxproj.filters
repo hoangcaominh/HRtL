@@ -22,8 +22,11 @@
     <Filter Include="Hardware">
       <UniqueIdentifier>{d532cf31-02e5-441f-ab99-e6a325a735c8}</UniqueIdentifier>
     </Filter>
-    <Filter Include="Game\Base class">
+    <Filter Include="Game\Base">
       <UniqueIdentifier>{8f01a130-b6c1-4115-b608-9dafe731a7e9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Game\Core">
+      <UniqueIdentifier>{2467ad82-8998-498d-ae7d-74e067f30c66}</UniqueIdentifier>
     </Filter>
   </ItemGroup>
   <ItemGroup>
@@ -54,17 +57,11 @@
     <ClInclude Include="dxerr.h">
       <Filter>Header Files</Filter>
     </ClInclude>
-    <ClInclude Include="sprite_sheet.h">
-      <Filter>Game</Filter>
-    </ClInclude>
     <ClInclude Include="keyboard.h">
       <Filter>Hardware</Filter>
     </ClInclude>
     <ClInclude Include="mouse.h">
       <Filter>Hardware</Filter>
-    </ClInclude>
-    <ClInclude Include="graphics.h">
-      <Filter>Game</Filter>
     </ClInclude>
     <ClInclude Include="player.h">
       <Filter>Game</Filter>
@@ -72,17 +69,14 @@
     <ClInclude Include="ball.h">
       <Filter>Game</Filter>
     </ClInclude>
-    <ClInclude Include="direct_draw.h">
-      <Filter>Game</Filter>
-    </ClInclude>
     <ClInclude Include="card.h">
       <Filter>Game</Filter>
     </ClInclude>
     <ClInclude Include="entity.h">
-      <Filter>Game\Base class</Filter>
+      <Filter>Game\Base</Filter>
     </ClInclude>
     <ClInclude Include="mob.h">
-      <Filter>Game\Base class</Filter>
+      <Filter>Game\Base</Filter>
     </ClInclude>
     <ClInclude Include="card_manager.h">
       <Filter>Game</Filter>
@@ -108,6 +102,15 @@
     <ClInclude Include="portal_manager.h">
       <Filter>Game</Filter>
     </ClInclude>
+    <ClInclude Include="direct_draw.h">
+      <Filter>Game\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="sprite_sheet.h">
+      <Filter>Game\Core</Filter>
+    </ClInclude>
+    <ClInclude Include="graphics.h">
+      <Filter>Hardware</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="pch.cpp">
@@ -125,17 +128,11 @@
     <ClCompile Include="dxerr.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
-    <ClCompile Include="sprite_sheet.cpp">
-      <Filter>Game</Filter>
-    </ClCompile>
     <ClCompile Include="keyboard.cpp">
       <Filter>Hardware</Filter>
     </ClCompile>
     <ClCompile Include="mouse.cpp">
       <Filter>Hardware</Filter>
-    </ClCompile>
-    <ClCompile Include="graphics.cpp">
-      <Filter>Game</Filter>
     </ClCompile>
     <ClCompile Include="ball.cpp">
       <Filter>Game</Filter>
@@ -143,14 +140,11 @@
     <ClCompile Include="player.cpp">
       <Filter>Game</Filter>
     </ClCompile>
-    <ClCompile Include="dircet_draw.cpp">
-      <Filter>Game</Filter>
-    </ClCompile>
     <ClCompile Include="entity.cpp">
-      <Filter>Game\Base class</Filter>
+      <Filter>Game\Base</Filter>
     </ClCompile>
     <ClCompile Include="mob.cpp">
-      <Filter>Game\Base class</Filter>
+      <Filter>Game\Base</Filter>
     </ClCompile>
     <ClCompile Include="card_manager.cpp">
       <Filter>Game</Filter>
@@ -181,6 +175,15 @@
     </ClCompile>
     <ClCompile Include="portal_manager.cpp">
       <Filter>Game</Filter>
+    </ClCompile>
+    <ClCompile Include="dircet_draw.cpp">
+      <Filter>Game\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="sprite_sheet.cpp">
+      <Filter>Game\Core</Filter>
+    </ClCompile>
+    <ClCompile Include="graphics.cpp">
+      <Filter>Hardware</Filter>
     </ClCompile>
   </ItemGroup>
   <ItemGroup>

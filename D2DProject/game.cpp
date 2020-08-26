@@ -24,7 +24,7 @@ Game::Game(const std::shared_ptr<Window>& p_window)
 
 	player.SetBound(RECT{ -1, -1, p_window->GetWidth(), p_window->GetHeight() });
 	ball.SetBound(RECT{ -1, -1, p_window->GetWidth(), p_window->GetHeight() });
-	ball.SetAngle(Utility::DegToRad(0.0f));
+	ball.SetAngle(Utility::DegToRad(45.0f));
 	p_ddraw->SetBrushColor(ColorF::Lime);
 	p_ddraw->FormatText(L"", nullptr, 32.0f, DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_STRETCH_NORMAL);
 	LoadStage(stage);
@@ -44,7 +44,7 @@ int Game::Main()
 	// All clear
 	else if (stage == STAGES.size())
 	{
-		p_ddraw->DrawText(L"Thank you for playing!", RectF(120.0f, 250.0f, (float)p_window->GetWidth(), (float)p_window->GetHeight()));
+		p_ddraw->DrawText(L"Thank you for playing!", RectF(200.0f, 335.0f, (float)p_window->GetWidth(), (float)p_window->GetHeight()));
 		if (cooldown == 0)
 			return 1;
 		else
@@ -84,7 +84,7 @@ int Game::Main()
 
 #ifdef _DEBUG
 		// text
-		p_ddraw->DrawText(std::to_wstring(ball.GetAngle() / PI * 180.0f).c_str(), Utility::GetRectF(0, 555, p_window->GetWidth(), p_window->GetHeight()));
+		p_ddraw->DrawText(std::to_wstring(ball.GetAngle() / PI * 180.0f).c_str(), Utility::GetRectF(0, p_window->GetHeight() - 50, p_window->GetWidth(), p_window->GetHeight()));
 		// p_ddraw->DrawEllipse(Point2F(ball.GetHitbox().GetPos().x, ball.GetHitbox().GetPos().y), ball.GetRadius(), ball.GetRadius());
 		for (size_t i = 0; i < card_manager.card_set.size(); ++i)
 		{
@@ -107,6 +107,8 @@ int Game::Main()
 
 void Game::LoadStage(int stage)
 {
+	// All the 60s in this function are the edge's length of a tile of the drawn region of a stage
+
 	std::ifstream file(L"data/stage/" + STAGES[stage]);
 	if (!file)
 	{
@@ -134,7 +136,7 @@ void Game::LoadStage(int stage)
 	while (size--)
 	{
 		file >> x >> y >> level;
-		card_manager.protocard.SetCorner({ pos.x + x * card_manager.protocard.GetWidth(), pos.y + y * card_manager.protocard.GetHeight() });
+		card_manager.protocard.SetCenter({ pos.x + (0.5f + x) * 60, pos.y + (0.5f + y) * 60 });
 		card_manager.protocard.SetLevelMax(level);
 		card_manager.protocard.Activate();
 		card_manager.card_set.push_back(card_manager.protocard);
@@ -153,7 +155,7 @@ void Game::LoadStage(int stage)
 		{
 		case 0:
 			file >> x >> y;
-			bumper_manager.protobumper_circle.SetCenter({ pos.x + x * 60 + 30, pos.y + y * 60 + 30 });
+			bumper_manager.protobumper_circle.SetCenter({ pos.x + (0.5f + x) * 60, pos.y + (0.5f + y) * 60 });
 			bumper_manager.bumper_set.push_back(bumper_manager.protobumper_circle);
 			break;
 		case 1:
@@ -177,14 +179,14 @@ void Game::LoadStage(int stage)
 	// portal section
 	// clear the previous stage's portal set
 	portal_manager.portal_set.clear();
-	portal_manager.protoportal.SetCenter({ 300.0f, 300.0f });
-	portal_manager.portal_set.push_back(portal_manager.protoportal);
-	portal_manager.protoportal.SetCenter({ 500.0f, 300.0f });
-	portal_manager.portal_set.push_back(portal_manager.protoportal);
-	portal_manager.protoportal.SetCenter({ 300.0f, 500.0f });
-	portal_manager.portal_set.push_back(portal_manager.protoportal);
-	portal_manager.protoportal.SetCenter({ 500.0f, 500.0f });
-	portal_manager.portal_set.push_back(portal_manager.protoportal);
+	size = x = y = 0;
+	file >> size;
+	while (size--)
+	{
+		file >> x >> y;
+		portal_manager.protoportal.SetCenter({ pos.x + (0.5f + x) * 60, pos.y + (0.5f + y) * 60 });
+		portal_manager.portal_set.push_back(portal_manager.protoportal);
+	}
 }
 
 void Game::Work()
