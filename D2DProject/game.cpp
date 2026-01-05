@@ -243,14 +243,11 @@ void Game::Work()
 
 void Game::Draw()
 {
-	// card
-	card_manager.Draw();
-
 	// portal
 	portal_manager.Draw();
 
-	// bumper
-	bumper_manager.Draw();
+	// card
+	card_manager.Draw();
 
 	// player
 	player.Draw();
@@ -264,4 +261,7 @@ void Game::Draw()
 
 	// ball
 	ball.Draw();
+
+	// bumper
+	bumper_manager.Draw();
 }

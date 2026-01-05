@@ -9,7 +9,8 @@ using namespace D2D1;
 Bumper::Bumper(SpriteSheet sprite, DWORD flags)
 	:
 	type(Type::CIRCULAR),
-	length(0)
+	length(0),
+	ball_collided(false)
 {
 	p_sprite = std::make_shared<SpriteSheet>(sprite);
 	pos = { 0.0f, 0.0f };

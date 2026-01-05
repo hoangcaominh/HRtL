@@ -6,7 +6,8 @@
 Ball::Ball(SpriteSheet sprite, DWORD flags)
 	:
 	sprite_angle(rotate_const),
-	rotate_angle(rotate_const)
+	rotate_angle(rotate_const),
+	aspeed(0.01f)
 {
 	p_sprite = std::make_shared<SpriteSheet>(sprite);
 	pos = { 300.0f, 300.0f };
@@ -61,32 +62,32 @@ void Ball::ManageCollision(Entity& entity)
 			}
 			else
 			{
-				// because I'm too lazy to make this ultra-precise
-				// but it's still stuck at the corner very precisely
-				// TODO: Make the ball bounce correctly
-				bool rebounced = false;
-
 				// fuck you physics
-				if (Utility::IsInRangeEqual(0.0f, GetHitbox().GetPos().x - bumper->GetHitbox().GetPosBR().x, GetHitbox().GetRadius()) ||
-					Utility::IsInRangeEqual(0.0f, bumper->GetHitbox().GetPosTL().x - GetHitbox().GetPos().x, GetHitbox().GetRadius()))
+				if ((Utility::IsInRangeEqual(0.0f, GetHitbox().GetPos().x - bumper->GetHitbox().GetPosBR().x, GetHitbox().GetRadius()) ||
+					Utility::IsInRangeEqual(0.0f, bumper->GetHitbox().GetPosTL().x - GetHitbox().GetPos().x, GetHitbox().GetRadius())))
 				{
-					if (!rebounced)
+					if (!bumper->ball_collided)
 					{
-						rebounced = true;
-						pos.x += -speed * cos(angle);
-						pos.y -= -speed * sin(angle);
+						bumper->ball_collided = true;
+						BounceVertical(bumper->GetHitbox().GetPos().x < GetHitbox().GetPos().x);
 					}
-					BounceVertical();
+				}
+				else
+				{
+					bumper->ball_collided = false;
 				}
 				if (Utility::IsInRangeEqual(0.0f, GetHitbox().GetPos().y - bumper->GetHitbox().GetPosBR().y, GetHitbox().GetRadius()) ||
 					Utility::IsInRangeEqual(0.0f, bumper->GetHitbox().GetPosTL().y - GetHitbox().GetPos().y, GetHitbox().GetRadius()))
 				{
-					if (!rebounced)
+					if (!bumper->ball_collided)
 					{
-						pos.x += -speed * cos(angle);
-						pos.y -= -speed * sin(angle);
+						bumper->ball_collided = true;
+						BounceHorizontal(bumper->GetHitbox().GetPos().y < GetHitbox().GetPos().y);
 					}
-					BounceHorizontal();
+				}
+				else
+				{
+					bumper->ball_collided = false;
 				}
 			}
 		}
@@ -99,58 +100,75 @@ void Ball::Move()
 	{
 		if (left)
 		{
-			if (angle > -PI && angle < -PI / 2)
-				rotate_angle = rotate_const;
-			else if (angle == PI)
-				rotate_angle = 0.0f;
-			else
-				rotate_angle = -rotate_const;
+			BounceVertical(true);
 		}
 		if (right)
 		{
-			if (angle > 0 && angle < PI / 2)
-				rotate_angle = rotate_const;
-			else if (angle == 0.0f)
-				rotate_angle = 0.0f;
-			else
-				rotate_angle = -rotate_const;
+			BounceVertical(false);
 		}
-		BounceVertical();
 	}
 	if (bool top = !IsInBoundTop(), bottom = !IsInBoundBottom(); top || bottom)
 	{
 		if (top)
 		{
-			if (angle > PI / 2 && angle < PI)
-				rotate_angle = rotate_const;
-			else if (angle == PI / 2)
-				rotate_angle = 0.0f;
-			else
-				rotate_angle = -rotate_const;
+			BounceHorizontal(true);
 		}
 		if (bottom)
 		{
-			if (angle > -PI / 2 && angle < 0)
-				rotate_angle = rotate_const;
-			else if (angle == -PI / 2)
-				rotate_angle = 0.0f;
-			else
-				rotate_angle = -rotate_const;
+			BounceHorizontal(false);
 		}
-		BounceHorizontal();
 	}
 
 	pos.x += speed * cos(angle);
 	pos.y -= speed * sin(angle);
+	//speed = speed > 0 ? speed - aspeed : 0;
 }
 
-void Ball::BounceVertical()
+void Ball::BounceVertical(bool is_leftside)
 {
+	if (is_leftside)
+	{
+		if (angle > -PI && angle < -PI / 2)
+			rotate_angle = rotate_const;
+		else if (angle == PI)
+			rotate_angle = 0.0f;
+		else
+			rotate_angle = -rotate_const;
+	}
+	else
+	{
+		if (angle > 0 && angle < PI / 2)
+			rotate_angle = rotate_const;
+		else if (angle == 0.0f)
+			rotate_angle = 0.0f;
+		else
+			rotate_angle = -rotate_const;
+	}
+
 	angle = Utility::FormatRad(PI - angle);
 }
 
-void Ball::BounceHorizontal()
+void Ball::BounceHorizontal(bool is_top)
 {
+	if (is_top)
+	{
+		if (angle > PI / 2 && angle < PI)
+			rotate_angle = rotate_const;
+		else if (angle == PI / 2)
+			rotate_angle = 0.0f;
+		else
+			rotate_angle = -rotate_const;
+	}
+	else
+	{
+		if (angle > -PI / 2 && angle < 0)
+			rotate_angle = rotate_const;
+		else if (angle == -PI / 2)
+			rotate_angle = 0.0f;
+		else
+			rotate_angle = -rotate_const;
+	}
+
 	angle = Utility::FormatRad(-angle);
 }
 

@@ -3,7 +3,6 @@
 #include "exception.h"
 #include <wrl.h>
 #include <d2d1.h>
-#include <dwrite.h>
 
 #define GFX_THROW_FAILED(hrval) if (FAILED(hr = (hrval))) throw Graphics::HResultException(__LINE__, __FILE__, hr);
 #define GFX_DEVICE_REMOVED_EXCEPT(hr) Graphics::DeviceRemovedException(__LINE__, __FILE__, hr);

@@ -36,6 +36,7 @@ public:
 	/// Get bumper type
 	/// </summary>
 	Type GetBumperType() const;
+	bool ball_collided;
 private:
 	Type type;
 	int length;
